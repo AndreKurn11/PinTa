@@ -3,6 +3,11 @@
 @section('title', 'Posting Produk')
 
 @section('content')
+
+@php
+    $isEdit = isset($listing);
+@endphp
+
 <style>
 .product-create{--ink:#30251f;--muted:#81736b;--line:#eadfd7;--accent:#8b5e45;max-width:1120px;margin:0 auto;padding-bottom:36px;color:var(--ink)}
 .product-create *{box-sizing:border-box}
@@ -46,8 +51,13 @@
     <header class="hero">
         <div>
             <span class="eyebrow">Katalog Toko PinTa</span>
-            <h1>Posting Produk</h1>
-            <p>Isi detail produk dengan jelas agar calon pembeli lebih mudah mengenalinya.</p>
+            <h1>{{ $isEdit ? 'Edit Produk' : 'Posting Produk' }}</h1>
+            <p>
+                {{ $isEdit
+                    ? 'Perbarui informasi produk yang kamu jual di PinTa.'
+                    : 'Isi detail produk dengan jelas agar calon pembeli lebih mudah mengenalinya.'
+                }}
+            </p>
         </div>
         <div class="step"><strong>1</strong><span>Informasi produk</span></div>
     </header>
@@ -68,28 +78,31 @@
             </div>
         </div>
 
-        <form class="form" action="{{ route('seller.products.store') }}" method="POST" enctype="multipart/form-data">
+        <form class="form" action="{{ $isEdit ? route('seller.products.update', $listing->id) : route('seller.products.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
+            @if($isEdit)
+                @method('PUT')
+            @endif
 
             <div class="section">
                 <h3 class="section-title"><span>01</span> Identitas produk</h3>
                 <div class="grid">
                     <div class="field">
                         <label for="title">Nama Produk <span class="required">*</span></label>
-                        <input type="text" id="title" name="title" value="{{ old('title') }}" maxlength="150" required placeholder="Contoh: Kamera Canon EOS M10">
+                        <input type="text" id="title" name="title" value="{{ old('title', $listing->title ?? '') }}" maxlength="150" required placeholder="Contoh: Kamera Canon EOS M10">
                     </div>
                     <div class="field">
                         <label for="category_id">Kategori Produk <span class="required">*</span></label>
                         <select name="category_id" id="category_id" required>
                             <option value="">Pilih kategori</option>
                             @foreach ($categories as $category)
-                                <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                                <option value="{{ $category->id }}" {{ old('category_id', $listing->category_id ?? '') == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="field full">
                         <label for="description">Deskripsi Produk <span class="required">*</span></label>
-                        <textarea name="description" id="description" rows="5" required placeholder="Ceritakan kondisi, spesifikasi, kelengkapan, dan detail penting lainnya...">{{ old('description') }}</textarea>
+                        <textarea name="description" id="description" rows="5" required placeholder="Ceritakan kondisi, spesifikasi, kelengkapan, dan detail penting lainnya...">{{ old('description', $listing->description ?? '') }}</textarea>
                         <small class="help">Deskripsi yang lengkap membantu pembeli memahami produk sebelum menghubungimu.</small>
                     </div>
                 </div>
@@ -102,15 +115,15 @@
                         <label for="item_condition">Kondisi Barang <span class="required">*</span></label>
                         <select name="item_condition" id="item_condition" required>
                             <option value="">Pilih kondisi</option>
-                            <option value="like_new" {{ old('item_condition') == 'like_new' ? 'selected' : '' }}>Like New</option>
-                            <option value="good" {{ old('item_condition') == 'good' ? 'selected' : '' }}>Good</option>
-                            <option value="fair" {{ old('item_condition') == 'fair' ? 'selected' : '' }}>Fair</option>
-                            <option value="needs_repair" {{ old('item_condition') == 'needs_repair' ? 'selected' : '' }}>Needs Repair</option>
+                            <option value="like_new" {{ old('item_condition', $listing->item_condition ?? '') == 'like_new' ? 'selected' : '' }}>Like New</option>
+                            <option value="good" {{ old('item_condition', $listing->item_condition ?? '') == 'good' ? 'selected' : '' }}>Good</option>
+                            <option value="fair" {{ old('item_condition', $listing->item_condition ?? '') == 'fair' ? 'selected' : '' }}>Fair</option>
+                            <option value="needs_repair" {{ old('item_condition', $listing->item_condition ?? '') == 'needs_repair' ? 'selected' : '' }}>Needs Repair</option>
                         </select>
                     </div>
                     <div class="field">
                         <label for="location">Lokasi Barang <span class="required">*</span></label>
-                        <input type="text" name="location" id="location" maxlength="150" value="{{ old('location') }}" required placeholder="Contoh: Palembang, Sumatera Selatan">
+                        <input type="text" name="location" id="location" maxlength="150" value="{{ old('location', $listing->location ?? '') }}" required placeholder="Contoh: Palembang, Sumatera Selatan">
                     </div>
                 </div>
             </div>
@@ -122,14 +135,14 @@
                         <label for="sale_mode">Mode Penjualan <span class="required">*</span></label>
                         <select name="sale_mode" id="sale_mode" required>
                             <option value="">Pilih mode penjualan</option>
-                            <option value="direct" {{ old('sale_mode') == 'direct' ? 'selected' : '' }}>Direct (Jual Langsung)</option>
-                            <option value="auction" {{ old('sale_mode') == 'auction' ? 'selected' : '' }}>Auction (Lelang)</option>
-                            <option value="barter" {{ old('sale_mode') == 'barter' ? 'selected' : '' }}>Barter (Tukar Barang)</option>
+                            <option value="direct" {{ old('sale_mode', $listing->sale_mode ?? '') == 'direct' ? 'selected' : '' }}>Direct (Jual Langsung)</option>
+                            <option value="auction" {{ old('sale_mode', $listing->sale_mode ?? '') == 'auction' ? 'selected' : '' }}>Auction (Lelang)</option>
+                            <option value="barter" {{ old('sale_mode', $listing->sale_mode ?? '') == 'barter' ? 'selected' : '' }}>Barter (Tukar Barang)</option>
                         </select>
                     </div>
                     <div class="field">
                         <label for="price">Harga Produk (Rp)</label>
-                        <input type="number" name="price" id="price" value="{{ old('price') }}" min="0" step="0.01" placeholder="Contoh: 150000">
+                        <input type="number" name="price" id="price" value="{{ old('price', $listing->price ?? '') }}" min="0" step="0.01" placeholder="Contoh: 150000">
                         <small class="help">Wajib untuk penjualan langsung dan lelang. Untuk barter, harga boleh dikosongkan.</small>
                     </div>
                 </div>
@@ -144,7 +157,36 @@
                             <div class="upload-icon" aria-hidden="true">▧</div>
                             <div><strong>Tambahkan foto terbaik produkmu</strong><small>Pilih satu atau beberapa gambar sekaligus.</small></div>
                         </div>
-                        <input type="file" name="images[]" id="images" accept="image/jpeg,image/png,image/webp" multiple required>
+                        @if($isEdit)
+                            <div class="existing-images">
+                                <strong>Foto Produk Saat Ini</strong>
+
+                                <div class="preview">
+                                    @foreach($listing->images as $image)
+                                        <label style="display:block; position:relative;">
+                                            <img
+                                                src="{{ \Illuminate\Support\Facades\Storage::url($image->image_path) }}"
+                                                alt="Foto produk"
+                                                style="width:100%;height:100px;object-fit:cover;border-radius:10px;"
+                                            >
+
+                                            <input
+                                                type="checkbox"
+                                                name="remove_images[]"
+                                                value="{{ $image->id }}"
+                                            >
+
+                                            <small>Hapus foto ini</small>
+
+                                            @if($image->is_primary)
+                                                <span>Foto utama</span>
+                                            @endif
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                        <input type="file" name="images[]" id="images" accept="image/jpeg,image/png,image/webp" multiple>
                         <small class="help">Maksimal 5 gambar, masing-masing maksimal 2 MB. Gambar pertama akan menjadi foto utama.</small>
                         <div class="preview" id="image-preview" aria-live="polite"></div>
                     </div>
@@ -155,7 +197,10 @@
                 <span class="actions-note"><span class="required">*</span> Pastikan informasi produk sudah benar sebelum disimpan.</span>
                 <div class="buttons">
                     <a href="{{ route('seller.products.index') }}" class="btn btn-secondary">Batal</a>
-                    <button type="submit" class="btn btn-primary">Simpan Produk <span aria-hidden="true">→</span></button>
+                    <button type="submit" class="btn btn-primary">
+                        {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Produk' }}
+                        <span aria-hidden="true">→</span>
+                    </button>
                 </div>
             </div>
         </form>

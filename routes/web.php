@@ -18,9 +18,6 @@ use App\Http\Controllers\Buyer\BarterCheckoutController;
 use App\Http\Controllers\Buyer\BarterOfferController;
 use App\Http\Controllers\Seller\SellerBarterController;
 use App\Http\Controllers\BarterHandoverController;
-use App\Http\Controllers\Buyer\BidController;
-use App\Http\Controllers\Seller\SellerAuctionController;
-use App\Http\Controllers\Buyer\MyAuctionController;
 
 // ==========================================
 // PUBLIC ROUTES
@@ -63,6 +60,9 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
     Route::get('/checkout', function () {
         return 'Halaman Checkout Pembeli';
     })->name('checkout');
+
+    Route::get('/orders', [OrderController::class, 'index'])
+        ->name('orders.index');
 
     // Pendaftaran menjadi penjual
     Route::get('/seller/register', [SellerRegistrationController::class, 'create'])

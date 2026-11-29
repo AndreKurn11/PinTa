@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Auction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use App\Models\Order;
 
 class SellerAuctionController extends Controller
 {
@@ -80,6 +81,18 @@ class SellerAuctionController extends Controller
             ->orderBy('bid_time')->orderBy('id')->first();
         $bids = $auction->bids()->with('bidder')->orderByDesc('amount')
             ->orderBy('bid_time')->orderBy('id')->paginate(15);
-        return view('seller.auctions.show', compact('auction', 'serverNow', 'status', 'participants', 'highest', 'bids'));
+        $order = Order::where('auction_id', $auction->id)
+            ->where('order_type', 'auction')
+            ->where('seller_id', $request->user()->id)
+            ->first();
+        return view('seller.auctions.show', compact(
+            'auction',
+            'serverNow',
+            'status',
+            'participants',
+            'highest',
+            'bids',
+            'order'
+        ));
     }
 }

@@ -33,7 +33,21 @@
     @if($status === 'running')
         <div class="auction-note">Waktu tersisa: <span class="auction-clock" data-auction-end="{{ $auction->end_time->getTimestampMs() }}">—</span><br>Anti-sniper: bid sah dalam 2 menit terakhir memperpanjang waktu 5 menit. Muat ulang untuk mendapatkan jadwal terbaru.</div>
     @elseif($status === 'ended')
-        <div class="auction-note">Waktu lelang habis. Menunggu penutupan otomatis pada tahap berikutnya. Penawar tertinggi belum menjadi pemenang final.</div>
+        <div class="auction-note">Waktu lelang habis. Menunggu proses penutupan otomatis oleh sistem. Penawar tertinggi belum menjadi pemenang final.</div>
+    @elseif($status === 'closed')
+        <div class="auction-note">
+            @if($auction->winner_id)
+                Pemenang final: {{ $auction->winner?->name ?? 'Pengguna tidak tersedia' }}.<br>
+                @if($order ?? null)
+                    Order {{ $order->order_code }} · {{ $order->status }}<br>
+                    Total: Rp{{ number_format($order->total_amount, 0, ',', '.') }}
+                @else
+                    Order belum ditemukan. Hubungi admin.
+                @endif
+            @else
+                Lelang ditutup tanpa pemenang.
+            @endif
+        </div>
     @endif
 </section>
 <section class="card">

@@ -19,6 +19,7 @@ use App\Http\Controllers\Buyer\BarterOfferController;
 use App\Http\Controllers\Seller\SellerBarterController;
 use App\Http\Controllers\BarterHandoverController;
 use App\Http\Controllers\Buyer\BidController;
+use App\Http\Controllers\Seller\SellerAuctionController;
 
 // ==========================================
 // PUBLIC ROUTES
@@ -237,6 +238,22 @@ Route::middleware(['auth', 'role:penjual'])
             ->whereNumber('offer')
             ->whereNumber('item')
             ->name('barter.photo');
+
+        // ==========================================
+        // SELLER AUCTION ROUTES
+        // ==========================================
+
+        // Daftar lelang milik penjual.
+        Route::get('/auctions', [
+            SellerAuctionController::class, 'index'
+        ])->name('auctions.index');
+
+        // Detail dan riwayat penawaran lelang.
+        Route::get('/auctions/{auction}', [
+            SellerAuctionController::class, 'show'
+        ])
+            ->whereNumber('auction')
+            ->name('auctions.show');
 
     });
 

@@ -18,6 +18,7 @@ use App\Http\Controllers\Buyer\BarterCheckoutController;
 use App\Http\Controllers\Buyer\BarterOfferController;
 use App\Http\Controllers\Seller\SellerBarterController;
 use App\Http\Controllers\BarterHandoverController;
+use App\Http\Controllers\Buyer\BidController;
 
 // ==========================================
 // PUBLIC ROUTES
@@ -126,6 +127,17 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
     ->whereNumber('offer')
     ->whereNumber('item')
     ->name('barter.offers.photo');
+
+
+    // ==========================================
+    // AUCTION BID ROUTES
+    // ==========================================
+
+    Route::post('/auctions/{listing}/bids', [
+        BidController::class, 'store'
+    ])
+        ->whereNumber('listing')
+        ->name('auction.bids.store');
 
 });
 

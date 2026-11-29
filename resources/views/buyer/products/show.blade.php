@@ -130,6 +130,9 @@
             .detail-price strong { font-size: 24px; }
         }
     </style>
+
+@include('buyer.products.auction-styles')
+
 </head>
 <body>
     {{-- NAVBAR --}}
@@ -199,6 +202,7 @@
         $condition = $conditionLabels[$product->item_condition] ?? $product->item_condition;
         $mainImage = $product->primaryImage ?? $product->images->first();
         $isBarter = $product->sale_mode === 'barter';
+        $isAuction = $product->sale_mode === 'auction';
     @endphp
 
     <main class="page">
@@ -249,6 +253,15 @@
                     </div>
                 </section>
 
+
+                {{-- RIWAYAT PENAWARAN LELANG --}}
+                @if ($isAuction && $auction)
+
+                    @include('buyer.products.auction-history')
+
+                @endif
+
+
                 {{-- INFORMASI PEMILIK --}}
                 <section class="detail-card seller-card">
                     <h2>{{ $isBarter ? 'Informasi Pemilik Barang' : 'Informasi Penjual' }}</h2>
@@ -268,45 +281,123 @@
                     <div class="badge-row">
                         <span class="detail-badge mode-{{ $product->sale_mode }}">{{ $mode }}</span>
                         <span class="detail-badge">{{ $condition }}</span>
-                        <span class="status-text">{{ $isBarter ? 'Aktif barter' : 'Tersedia' }}</span>
+                        @if (!$isAuction)
+                            <span class="status-text">
+                                {{ $isBarter ? 'Aktif barter' : 'Tersedia' }}
+                            </span>
+                        @endif
                     </div>
                     <h1 class="detail-title">{{ $product->title }}</h1>
                     <p class="detail-location"><span class="material-symbols-outlined">location_on</span>{{ $product->location }}</p>
-                    <div class="detail-price">
-                        <small>{{ $isBarter ? 'Estimasi Nilai Barang' : ($product->sale_mode === 'auction' ? 'Harga Acuan' : 'Harga Barang') }}</small>
-                        <strong>
-                            @if ($product->price !== null)
-                                {{ $isBarter ? '~' : '' }}Rp {{ number_format($product->price, 0, ',', '.') }}
-                            @else
-                                {{ $isBarter ? 'Dapat dinegosiasikan' : 'Belum tersedia' }}
-                            @endif
-                        </strong>
-                    </div>
+
+                    @if ($isAuction)
+
+                        @include('buyer.products.auction-summary')
+
+                    @else
+                        <div class="detail-price">
+                            <small>{{ $isBarter ? 'Estimasi Nilai Barang' : ($product->sale_mode === 'auction' ? 'Harga Acuan' : 'Harga Barang') }}</small>
+                            <strong>
+                                @if ($product->price !== null)
+                                    {{ $isBarter ? '~' : '' }}Rp {{ number_format($product->price, 0, ',', '.') }}
+                                @else
+                                    {{ $isBarter ? 'Dapat dinegosiasikan' : 'Belum tersedia' }}
+                                @endif
+                            </strong>
+                        </div>
+                    @endif
+                    
                     @if ($isBarter)
                         <div class="info-box">
                             <h3><span class="material-symbols-outlined">find_replace</span> Kriteria Barang Tukar</h3>
                             <p>Periksa catatan pemilik untuk mengetahui ketentuan barter. Penawaran barang dan uang tambahan akan dipertimbangkan oleh pemilik.</p>
                         </div>
                     @endif
+
                     <div class="detail-actions">
+
                         @auth
+
                             @if (auth()->id() == $product->seller_id)
-                                <button type="button" class="btn btn-primary" disabled>Ini Produk Milik Anda</button>
+
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        disabled>
+
+                                    Ini Produk Milik Anda
+
+                                </button>
+
                             @elseif (!auth()->user()->hasRole('pembeli'))
-                                <button type="button" class="btn btn-primary" disabled>Akses Pembeli Diperlukan</button>
-                            {{-- button untuk barter --}}
+
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        disabled>
+
+                                    Akses Pembeli Diperlukan
+
+                                </button>
+
                             @elseif ($isBarter)
-                                <a href="{{ route('barter.checkout.create', $product->id) }}"class="btn btn-barter">
-                                    <span class="material-symbols-outlined">swap_horiz</span>
+
+                                <a href="{{ route(
+                                    'barter.checkout.create',
+                                    $product->id
+                                ) }}"
+                                class="btn btn-barter">
+
+                                    <span class="material-symbols-outlined">
+                                        swap_horiz
+                                    </span>
+
                                     Lanjut Checkout Barter
+
                                 </a>
+
+                            @elseif ($isAuction)
+
+                                <button type="button"
+                                        id="auction-bid-button"
+                                        class="btn btn-auction"
+                                        disabled>
+
+                                    <span class="material-symbols-outlined">
+                                        gavel
+                                    </span>
+
+                                    {{ $auctionStatus === 'running'
+                                        ? 'Pasang Penawaran'
+                                        : 'Lelang Tidak Tersedia' }}
+
+                                </button>
+
                             @else
-                                <button type="button" class="btn btn-primary" disabled>{{ $product->sale_mode === 'auction' ? 'Ikuti Lelang' : 'Beli Sekarang' }}</button>
+
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        disabled>
+
+                                    Beli Sekarang
+
+                                </button>
+
                             @endif
+
                         @else
-                            <a href="{{ route('login') }}" class="btn {{ $isBarter ? 'btn-barter' : 'btn-primary' }}">Login untuk Melanjutkan</a>
+
+                            <a href="{{ route('login') }}"
+                            class="btn {{ $isBarter
+                                ? 'btn-barter'
+                                : 'btn-primary' }}">
+
+                                Login untuk Melanjutkan
+
+                            </a>
+
                         @endauth
+
                     </div>
+
                 </section>
                 <section class="detail-card safety-card">
                     <h2><span class="material-symbols-outlined">verified_user</span> Panduan Aman PinTa</h2>
@@ -333,5 +424,12 @@
             });
         });
     </script>
+
+    @if ($isAuction)
+
+        @include('buyer.products.auction-script')
+
+    @endif
+    
 </body>
 </html>

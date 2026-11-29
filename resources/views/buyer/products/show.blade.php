@@ -356,20 +356,24 @@
 
                             @elseif ($isAuction)
 
-                                <button type="button"
-                                        id="auction-bid-button"
-                                        class="btn btn-auction"
-                                        disabled>
+                            <button type="submit"
+                                    form="auction-bid-form"
+                                    id="auction-bid-button"
+                                    class="btn btn-auction"
+                                    @disabled(
+                                        $auctionStatus !== 'running'
+                                        || auth()->user()->status !== 'active'
+                                    )>
 
-                                    <span class="material-symbols-outlined">
-                                        gavel
-                                    </span>
+                                <span class="material-symbols-outlined">
+                                    gavel
+                                </span>
 
-                                    {{ $auctionStatus === 'running'
-                                        ? 'Pasang Penawaran'
-                                        : 'Lelang Tidak Tersedia' }}
+                                {{ $auctionStatus === 'running'
+                                    ? 'Pasang Penawaran'
+                                    : 'Lelang Tidak Tersedia' }}
 
-                                </button>
+                            </button>
 
                             @else
 
@@ -430,6 +434,6 @@
         @include('buyer.products.auction-script')
 
     @endif
-    
+
 </body>
 </html>

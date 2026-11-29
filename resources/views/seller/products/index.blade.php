@@ -106,6 +106,10 @@
                         </th>
 
                         <th style="text-align:left; padding:12px;">
+                            Aksi
+                        </th>
+
+                        <th style="text-align:left; padding:12px;">
                             Status
                         </th>
                     </tr>
@@ -170,6 +174,50 @@
                                 {{ $listing->item_condition
                                     ? ucfirst(str_replace('_', ' ', $listing->item_condition))
                                     : '-' }}
+                            </td>
+                            
+                            {{-- AKSI PRODUK --}}
+                            <td style="padding:12px;">
+
+                                <a href="{{ route('seller.products.edit', $listing->id) }}"
+                                class="btn"
+                                style="display:inline-flex;align-items:center;gap:6px;
+                                        text-decoration:none;background:#f3e9e2;
+                                        color:#80563f;padding:8px 13px;
+                                        border-radius:8px;font-size:12px;font-weight:700;">
+
+                                    <span class="material-symbols-outlined" style="font-size:16px;">
+                                        edit
+                                    </span>
+
+                                    Edit
+
+                                </a>
+
+                                <form
+                                    action="{{ route('seller.products.destroy', $listing->id) }}"
+                                    method="POST"
+                                    style="display:inline-block; margin-left:6px;"
+                                    onsubmit="return confirm('Yakin ingin menghapus produk {{ addslashes($listing->title) }}? Produk akan dihapus dari katalog.');"
+                                >
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button
+                                        type="submit"
+                                        class="btn"
+                                        style="display:inline-flex;align-items:center;gap:6px;
+                                                border:0;cursor:pointer;background:#fde8e7;
+                                                color:#b42318;padding:8px 13px;
+                                                border-radius:8px;font-size:12px;font-weight:700;"
+                                    >
+                                        <span class="material-symbols-outlined" style="font-size:16px;">
+                                            delete
+                                        </span>
+                                        Hapus
+                                    </button>
+                                </form>
+
                             </td>
 
                             {{-- STATUS --}}

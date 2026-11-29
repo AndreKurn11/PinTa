@@ -93,4 +93,14 @@ class Listing extends Model
     {
         return $query->where('seller_id', $sellerId);
     }
+
+
+    /**
+     * Relasi ke detail lelang.
+     */
+    public function auction(): HasOne
+    {
+        return $this->hasOne(Auction::class);
+    }
+
 }

@@ -16,4 +16,7 @@
     .auction-bid-row small { display: block; color: var(--muted); margin-top: 4px; }
     .auction-leading { color: #855912; font-weight: 700; }
     @media(max-width:1023px) { .auction-history { order: 4; } }
+    .auction-feedback { padding: 12px; border-radius: 10px; margin: 12px 0; font-size: 13px; }
+    .auction-feedback.success { background: #e8f5ec; color: #256542; }
+    .auction-feedback.error { background: #fff0ef; color: #9d2929; }
 </style>

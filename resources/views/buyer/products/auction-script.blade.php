@@ -1,6 +1,17 @@
 <script>
     (function () {
         const clock = document.getElementById('auction-clock');
+        const form = document.getElementById('auction-bid-form');
+        if (form) {
+            form.addEventListener('submit', function (event) {
+                const button = document.getElementById('auction-bid-button');
+                if (button && button.disabled) { event.preventDefault(); return; }
+                if (!window.confirm('Kirim penawaran ini? Penawaran yang sah mengikat.')) {
+                    event.preventDefault(); return;
+                }
+                if (button) button.disabled = true;
+            });
+        }
         if (!clock || !['running', 'scheduled'].includes(clock.dataset.status)) return;
         const started = performance.now();
         const remainingAtLoad = Number(clock.dataset.targetMs) - Number(clock.dataset.serverMs);
@@ -18,6 +29,8 @@
                 const ended = clock.dataset.status === 'running';
                 document.getElementById('auction-clock-label').textContent = ended ? 'Lelang berakhir' : 'Waktu mulai tercapai — muat ulang halaman';
                 document.getElementById('auction-state').textContent = ended ? 'Lelang berakhir' : 'Perlu muat ulang';
+                const field = document.getElementById('bid-preview');
+                if (field) field.disabled = true;
                 const button = document.getElementById('auction-bid-button');
                 if (button) { button.disabled = true; button.textContent = ended ? 'Lelang Berakhir' : 'Muat ulang halaman'; }
             }

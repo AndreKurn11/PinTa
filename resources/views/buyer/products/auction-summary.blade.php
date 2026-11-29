@@ -1,4 +1,10 @@
 {{-- RINGKASAN LELANG --}}
+@if (session('auction_success'))
+    <div class="auction-feedback success" role="status">{{ session('auction_success') }}</div>
+@endif
+@error('amount')
+    <div class="auction-feedback error" role="alert">{{ $message }}</div>
+@enderror
 @if (!$auction)
     <div class="auction-clock">Pengaturan lelang belum tersedia untuk produk ini.</div>
 @else
@@ -29,11 +35,15 @@
     @if ($auctionStatus === 'running')
         @auth
             @if (auth()->id() != $product->seller_id && auth()->user()->hasRole('pembeli') && auth()->user()->status === 'active')
-                <div class="auction-bid-preview">
+                <form id="auction-bid-form" class="auction-bid-preview" method="POST"
+                      action="{{ route('auction.bids.store', $product->id) }}">
+                    @csrf
                     <label for="bid-preview">Nominal Tawaran Anda (Rp)</label>
-                    <input id="bid-preview" type="number" value="{{ $minimumBid }}" disabled>
-                    <p class="detail-note">Pengiriman penawaran akan diaktifkan pada tahap 3.</p>
-                </div>
+                    <input id="bid-preview" name="amount" type="number" min="{{ $minimumBid }}"
+                           max="9999999999" step="1" value="{{ old('amount', $minimumBid) }}" required>
+                    <p class="detail-note">Nominal minimal Rp{{ number_format($minimumBid, 0, ',', '.') }}. Pastikan nominal benar sebelum mengirim.</p>
+                    <p class="detail-note">Tawaran sah dalam 2 menit terakhir memperpanjang lelang 5 menit.</p>
+                </form>
             @endif
         @endauth
     @endif

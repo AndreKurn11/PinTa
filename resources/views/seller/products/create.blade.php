@@ -133,6 +133,7 @@
                         <small class="help">Wajib untuk penjualan langsung dan lelang. Untuk barter, harga boleh dikosongkan.</small>
                     </div>
                 </div>
+                @include('seller.products.auction-fields')
             </div>
 
             <div class="section">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Seller;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Listing;
+use App\Services\AuctionPublicationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -120,7 +121,32 @@ class SellerProductController extends Controller
                 'max:2048',
             ],
 
+            'min_increment' => [
+                'exclude_unless:sale_mode,auction',
+                'required',
+                'integer',
+                'min:1',
+                'max:99999999',
+            ],
+
+            'auction_duration' => [
+                'exclude_unless:sale_mode,auction',
+                'required',
+                'in:1,3,7',
+            ],
+
         ]);
+
+        if ($validated['sale_mode'] === 'auction') {
+            $request->validate([
+                'price' => [
+                    'required',
+                    'integer',
+                    'min:1',
+                    'max:99999999',
+                ],
+            ]);
+        }
 
         // Memastikan seller memiliki toko
         $store = Auth::user()->store;
@@ -157,6 +183,12 @@ class SellerProductController extends Controller
                         ? null
                         : $validated['price'],
                 ]);
+
+                // Menyimpan detail lelang jika mode penjualan auction.
+                if ($listing->sale_mode === 'auction') {
+                    app(AuctionPublicationService::class)
+                        ->create($listing, $validated);
+                }
 
                 // Menyimpan seluruh gambar produk
                 foreach ($imageFiles as $index => $image) {

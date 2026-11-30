@@ -18,7 +18,6 @@ use App\Http\Controllers\Buyer\BarterCheckoutController;
 use App\Http\Controllers\Buyer\BarterOfferController;
 use App\Http\Controllers\Seller\SellerBarterController;
 use App\Http\Controllers\BarterHandoverController;
-use App\Http\Controllers\Buyer\OrderController;
 
 // ==========================================
 // PUBLIC ROUTES
@@ -135,9 +134,10 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         BarterOfferController::class,
         'photo'
     ])
-        ->whereNumber('offer')
-        ->whereNumber('item')
-        ->name('barter.offers.photo');
+    ->whereNumber('offer')
+    ->whereNumber('item')
+    ->name('barter.offers.photo');
+
 });
 
 
@@ -258,6 +258,7 @@ Route::middleware(['auth', 'role:penjual'])
             ->whereNumber('offer')
             ->whereNumber('item')
             ->name('barter.photo');
+
     });
 
 

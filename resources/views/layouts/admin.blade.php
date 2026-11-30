@@ -126,7 +126,19 @@
             <span><span class="brand-name">PINTA Admin</span><span class="brand-caption" style="display:block">Pusat Pengelolaan Marketplace</span></span>
         </a>
         <div class="topbar-right">
-            <a class="market-link" href="{{ route('dashboard') }}"><span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;margin-right:4px">storefront</span>Lihat Marketplace</a>
+            <a class="market-link" href="{{ route('account.edit') }}">
+                <span class="material-symbols-outlined">
+                    account_circle
+                </span>
+                Pengaturan Akun
+            </a>
+
+            <a class="market-link" href="{{ route('dashboard') }}">
+                <span class="material-symbols-outlined">
+                    storefront
+                </span>
+                Lihat Marketplace
+            </a>
             <div class="admin-profile">
                 <span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
                 <span><span class="profile-name">{{ auth()->user()->name }}</span><span class="profile-role" style="display:block">Administrator</span></span>

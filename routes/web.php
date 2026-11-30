@@ -18,6 +18,9 @@ use App\Http\Controllers\Buyer\BarterCheckoutController;
 use App\Http\Controllers\Buyer\BarterOfferController;
 use App\Http\Controllers\Seller\SellerBarterController;
 use App\Http\Controllers\BarterHandoverController;
+use App\Http\Controllers\Buyer\BidController;
+use App\Http\Controllers\Seller\SellerAuctionController;
+use App\Http\Controllers\Buyer\MyAuctionController;
 use App\Http\Controllers\Buyer\OrderController;
 
 // ==========================================
@@ -135,6 +138,39 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         BarterOfferController::class,
         'photo'
     ])
+    ->whereNumber('offer')
+    ->whereNumber('item')
+    ->name('barter.offers.photo');
+
+
+    // ==========================================
+    // AUCTION BID ROUTES
+    // ==========================================
+
+    Route::post('/auctions/{listing}/bids', [
+        BidController::class, 'store'
+    ])
+        ->whereNumber('listing')
+        ->name('auction.bids.store');
+
+    
+    // ==========================================
+    // MY AUCTION ROUTES
+    // ==========================================
+
+    // Daftar lelang yang diikuti pembeli.
+    Route::get('/my-auctions', [
+        MyAuctionController::class, 'index'
+    ])->name('auction.mine.index');
+
+    // Detail lelang dan riwayat penawaran pribadi.
+    Route::get('/my-auctions/{auction}', [
+        MyAuctionController::class, 'show'
+    ])
+        ->whereNumber('auction')
+        ->name('auction.mine.show');
+
+
         ->whereNumber('offer')
         ->whereNumber('item')
         ->name('barter.offers.photo');
@@ -258,6 +294,23 @@ Route::middleware(['auth', 'role:penjual'])
             ->whereNumber('offer')
             ->whereNumber('item')
             ->name('barter.photo');
+
+        // ==========================================
+        // SELLER AUCTION ROUTES
+        // ==========================================
+
+        // Daftar lelang milik penjual.
+        Route::get('/auctions', [
+            SellerAuctionController::class, 'index'
+        ])->name('auctions.index');
+
+        // Detail dan riwayat penawaran lelang.
+        Route::get('/auctions/{auction}', [
+            SellerAuctionController::class, 'show'
+        ])
+            ->whereNumber('auction')
+            ->name('auctions.show');
+
     });
 
 

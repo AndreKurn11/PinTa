@@ -136,6 +136,16 @@
                 Pengajuan Barter
             </a>
 
+            <a href="{{ route('seller.auctions.index') }}"
+            class="{{ request()->routeIs('seller.auctions.*') ? 'active' : '' }}">
+
+                <span class="material-symbols-outlined">
+                    gavel
+                </span>
+
+                Kelola Lelang
+            </a>
+
             <a href="/">
                 <span class="material-symbols-outlined">storefront</span>Lihat Marketplace
             </a>

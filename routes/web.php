@@ -18,9 +18,6 @@ use App\Http\Controllers\Buyer\BarterCheckoutController;
 use App\Http\Controllers\Buyer\BarterOfferController;
 use App\Http\Controllers\Seller\SellerBarterController;
 use App\Http\Controllers\BarterHandoverController;
-use App\Http\Controllers\Buyer\BidController;
-use App\Http\Controllers\Seller\SellerAuctionController;
-use App\Http\Controllers\Buyer\MyAuctionController;
 
 // ==========================================
 // PUBLIC ROUTES
@@ -64,6 +61,9 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         return 'Halaman Checkout Pembeli';
     })->name('checkout');
 
+    Route::get('/orders', [OrderController::class, 'index'])
+        ->name('orders.index');
+
     // Pendaftaran menjadi penjual
     Route::get('/seller/register', [SellerRegistrationController::class, 'create'])
         ->name('seller.register');
@@ -73,91 +73,70 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
 
     // Menampilkan halaman checkout barter
     Route::get('/barter/checkout/{listing}', [
-        BarterCheckoutController::class, 'create'
+        BarterCheckoutController::class,
+        'create'
     ])
         ->whereNumber('listing')
         ->name('barter.checkout.create');
 
     // Menyimpan checkout barter
     Route::post('/barter/checkout/{listing}', [
-        BarterCheckoutController::class, 'store'
+        BarterCheckoutController::class,
+        'store'
     ])
         ->whereNumber('listing')
         ->name('barter.checkout.store');
 
     // Menampilkan hasil checkout
     Route::get('/barter/checkout/drafts/{draft}', [
-        BarterCheckoutController::class, 'ready'
+        BarterCheckoutController::class,
+        'ready'
     ])
         ->whereNumber('draft')
         ->name('barter.checkout.ready');
-    
+
     // ==========================================
     // BARTER OFFER ROUTES
     // ==========================================
-    
+
     // Daftar penawaran barter milik pembeli.
     Route::get('/barter/offers', [
-        BarterOfferController::class, 'index'
+        BarterOfferController::class,
+        'index'
     ])->name('barter.offers.index');
 
     // Menampilkan form pengajuan barter.
     Route::get('/barter/checkout/drafts/{draft}/offer', [
-        BarterOfferController::class, 'create'
+        BarterOfferController::class,
+        'create'
     ])
         ->whereNumber('draft')
         ->name('barter.offers.create');
 
     // Menyimpan pengajuan barter.
     Route::post('/barter/checkout/drafts/{draft}/offer', [
-        BarterOfferController::class, 'store'
+        BarterOfferController::class,
+        'store'
     ])
         ->whereNumber('draft')
         ->name('barter.offers.store');
 
     // Menampilkan detail penawaran.
     Route::get('/barter/offers/{offer}', [
-        BarterOfferController::class, 'show'
+        BarterOfferController::class,
+        'show'
     ])
         ->whereNumber('offer')
         ->name('barter.offers.show');
 
     // Menampilkan foto barang tawaran.
     Route::get('/barter/offers/{offer}/items/{item}/photo', [
-        BarterOfferController::class, 'photo'
+        BarterOfferController::class,
+        'photo'
     ])
     ->whereNumber('offer')
     ->whereNumber('item')
     ->name('barter.offers.photo');
-
-
-    // ==========================================
-    // AUCTION BID ROUTES
-    // ==========================================
-
-    Route::post('/auctions/{listing}/bids', [
-        BidController::class, 'store'
-    ])
-        ->whereNumber('listing')
-        ->name('auction.bids.store');
-
-    
-    // ==========================================
-    // MY AUCTION ROUTES
-    // ==========================================
-
-    // Daftar lelang yang diikuti pembeli.
-    Route::get('/my-auctions', [
-        MyAuctionController::class, 'index'
-    ])->name('auction.mine.index');
-
-    // Detail lelang dan riwayat penawaran pribadi.
-    Route::get('/my-auctions/{auction}', [
-        MyAuctionController::class, 'show'
-    ])
-        ->whereNumber('auction')
-        ->name('auction.mine.show');
-
 
 });
 
@@ -219,60 +198,66 @@ Route::middleware(['auth', 'role:penjual'])
         Route::post('/products', [SellerProductController::class, 'store'])
             ->name('products.store');
 
-                
+        // Form edit produk
+        Route::get('/products/{listing}/edit', [SellerProductController::class, 'edit'])
+            ->whereNumber('listing')
+            ->name('products.edit');
+
+        // Update produk
+        Route::put('/products/{listing}', [SellerProductController::class, 'update'])
+            ->whereNumber('listing')
+            ->name('products.update');
+
+        // Hapus produk
+        Route::delete('/products/{listing}', [
+            SellerProductController::class,
+            'destroy'
+        ])
+            ->whereNumber('listing')
+            ->name('products.destroy');
+
         // ==========================================
         // SELLER BARTER ROUTES
         // ==========================================
 
         // Daftar pengajuan barter.
         Route::get('/barter', [
-            SellerBarterController::class, 'index'
+            SellerBarterController::class,
+            'index'
         ])->name('barter.index');
 
         // Detail pengajuan barter.
         Route::get('/barter/{offer}', [
-            SellerBarterController::class, 'show'
+            SellerBarterController::class,
+            'show'
         ])
             ->whereNumber('offer')
             ->name('barter.show');
 
         // Menerima penawaran barter.
         Route::post('/barter/{offer}/accept', [
-            SellerBarterController::class, 'accept'
+            SellerBarterController::class,
+            'accept'
         ])
             ->whereNumber('offer')
             ->name('barter.accept');
 
         // Menolak penawaran barter.
         Route::post('/barter/{offer}/reject', [
-            SellerBarterController::class, 'reject'
+            SellerBarterController::class,
+            'reject'
         ])
             ->whereNumber('offer')
             ->name('barter.reject');
 
         // Menampilkan foto barang penawaran.
         Route::get('/barter/{offer}/items/{item}/photo', [
-            SellerBarterController::class, 'photo'
+            SellerBarterController::class,
+            'photo'
         ])
             ->whereNumber('offer')
             ->whereNumber('item')
             ->name('barter.photo');
-
-        // ==========================================
-        // SELLER AUCTION ROUTES
-        // ==========================================
-
-        // Daftar lelang milik penjual.
-        Route::get('/auctions', [
-            SellerAuctionController::class, 'index'
-        ])->name('auctions.index');
-
-        // Detail dan riwayat penawaran lelang.
-        Route::get('/auctions/{auction}', [
-            SellerAuctionController::class, 'show'
-        ])
-            ->whereNumber('auction')
-            ->name('auctions.show');
 
     });
 
@@ -284,29 +269,32 @@ Route::middleware(['auth', 'role:penjual'])
 Route::middleware('auth')->group(function () {
 
     Route::get('/barter/handover/{order}', [
-        BarterHandoverController::class, 'show'
+        BarterHandoverController::class,
+        'show'
     ])
         ->whereNumber('order')
         ->name('barter.handover.show');
 
     Route::post('/barter/handover/{order}/send', [
-        BarterHandoverController::class, 'send'
+        BarterHandoverController::class,
+        'send'
     ])
         ->whereNumber('order')
         ->name('barter.handover.send');
 
     Route::post('/barter/handover/{order}/receive', [
-        BarterHandoverController::class, 'receive'
+        BarterHandoverController::class,
+        'receive'
     ])
         ->whereNumber('order')
         ->name('barter.handover.receive');
 
     Route::post('/barter/offers/{offer}/cancel', [
-        BarterHandoverController::class, 'cancel'
+        BarterHandoverController::class,
+        'cancel'
     ])
         ->whereNumber('offer')
         ->name('barter.offers.cancel');
-
 });
 
 

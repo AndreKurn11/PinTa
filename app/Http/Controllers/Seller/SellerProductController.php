@@ -203,9 +203,7 @@ class SellerProductController extends Controller
                         'sort_order' => $index,
                     ]);
                 }
-
             });
-
         } catch (Throwable $e) {
 
             // Membersihkan file jika proses database gagal
@@ -217,5 +215,225 @@ class SellerProductController extends Controller
         return redirect()
             ->route('seller.products.index')
             ->with('success', 'Produk berhasil diposting!');
+    }
+
+
+    /**
+     * Menampilkan form edit produk.
+     */
+    public function edit(Listing $listing)
+    {
+        // Pastikan produk milik seller yang sedang login.
+        abort_unless(
+            $listing->seller_id === Auth::id(),
+            403,
+            'Kamu tidak memiliki akses untuk mengedit produk ini.'
+        );
+
+        $store = Auth::user()->store;
+
+        if (!$store) {
+            abort(404, 'Data toko tidak ditemukan.');
+        }
+
+        $categories = Category::orderBy('name')->get();
+
+        $listing->load('images', 'category');
+
+        return view('seller.products.create', compact(
+            'store',
+            'categories',
+            'listing'
+        ));
+    }
+
+
+    /**
+     * Memperbarui data produk.
+     */
+    public function update(Request $request, Listing $listing)
+    {
+        // Keamanan: seller hanya boleh mengedit produknya sendiri.
+        abort_unless(
+            $listing->seller_id === Auth::id(),
+            403,
+            'Kamu tidak memiliki akses untuk mengubah produk ini.'
+        );
+
+        $validated = $request->validate([
+            'title' => [
+                'required',
+                'string',
+                'max:150',
+            ],
+
+            'category_id' => [
+                'required',
+                'exists:categories,id',
+            ],
+
+            'description' => [
+                'required',
+                'string',
+            ],
+
+            'item_condition' => [
+                'required',
+                'in:like_new,good,fair,needs_repair',
+            ],
+
+            'location' => [
+                'required',
+                'string',
+                'max:150',
+            ],
+
+            'sale_mode' => [
+                'required',
+                'in:direct,auction,barter',
+            ],
+
+            'price' => [
+                'nullable',
+                'required_if:sale_mode,direct,auction',
+                'numeric',
+                'min:0',
+            ],
+
+            'images' => [
+                'nullable',
+                'array',
+                'max:5',
+            ],
+
+            'images.*' => [
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+
+            'remove_images' => [
+                'nullable',
+                'array',
+            ],
+
+            'remove_images.*' => [
+                'integer',
+                'distinct',
+                'exists:listing_images,id',
+            ],
+        ]);
+
+        $removeIds = $validated['remove_images'] ?? [];
+        $newImages = $validated['images'] ?? [];
+
+        // Pastikan gambar yang dihapus benar-benar milik listing ini.
+        $ownedImages = $listing->images()
+            ->whereIn('id', $removeIds)
+            ->get();
+
+        if ($ownedImages->count() !== count($removeIds)) {
+            abort(403, 'Gambar tidak valid.');
+        }
+
+        $remainingCount = $listing->images()->count()
+            - $ownedImages->count()
+            + count($newImages);
+
+        if ($remainingCount < 1 || $remainingCount > 5) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'images' => 'Produk harus memiliki 1 sampai 5 gambar.',
+                ]);
+        }
+
+        $storedPaths = [];
+        $deletedPaths = $ownedImages->pluck('image_path')->all();
+
+        try {
+            DB::transaction(function () use (
+                $listing,
+                $validated,
+                $removeIds,
+                $newImages,
+                &$storedPaths
+            ) {
+                // Update informasi produk.
+                $listing->update([
+                    'category_id' => $validated['category_id'],
+                    'title' => $validated['title'],
+                    'description' => $validated['description'],
+                    'item_condition' => $validated['item_condition'],
+                    'location' => $validated['location'],
+                    'sale_mode' => $validated['sale_mode'],
+                    'price' => $validated['sale_mode'] === 'barter'
+                        ? null
+                        : $validated['price'],
+                ]);
+
+                // Hapus gambar yang dipilih seller.
+                if (!empty($removeIds)) {
+                    $listing->images()
+                        ->whereIn('id', $removeIds)
+                        ->delete();
+                }
+
+                // Upload gambar baru.
+                foreach ($newImages as $image) {
+                    $path = $image->store('listings', 'public');
+
+                    $storedPaths[] = $path;
+
+                    $listing->images()->create([
+                        'image_path' => $path,
+                        'is_primary' => false,
+                        'sort_order' => 0,
+                    ]);
+                }
+
+                // Rapikan urutan gambar dan foto utama.
+                $images = $listing->images()
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->get();
+
+                foreach ($images as $index => $image) {
+                    $image->update([
+                        'sort_order' => $index,
+                        'is_primary' => $index === 0,
+                    ]);
+                }
+            });
+        } catch (Throwable $e) {
+            Storage::disk('public')->delete($storedPaths);
+
+            throw $e;
+        }
+
+        // Hapus file fisik setelah transaksi database berhasil.
+        Storage::disk('public')->delete($deletedPaths);
+
+        return redirect()
+            ->route('seller.products.index')
+            ->with('success', 'Produk berhasil diperbarui!');
+    }
+
+    /**
+     * Menghapus produk milik seller.
+     */
+    public function destroy(Listing $listing)
+    {
+        abort_unless(
+            $listing->seller_id === Auth::id(),
+            403,
+            'Kamu tidak memiliki akses untuk menghapus produk ini.'
+        );
+
+        $listing->delete();
+
+        return redirect()
+            ->route('seller.products.index')
+            ->with('success', 'Produk berhasil dihapus dari katalog.');
     }
 }

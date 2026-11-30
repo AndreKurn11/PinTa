@@ -20,6 +20,7 @@ use App\Http\Controllers\Seller\SellerBarterController;
 use App\Http\Controllers\BarterHandoverController;
 use App\Http\Controllers\Buyer\BidController;
 use App\Http\Controllers\Seller\SellerAuctionController;
+use App\Http\Controllers\Buyer\MyAuctionController;
 
 // ==========================================
 // PUBLIC ROUTES
@@ -139,6 +140,24 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
     ])
         ->whereNumber('listing')
         ->name('auction.bids.store');
+
+    
+    // ==========================================
+    // MY AUCTION ROUTES
+    // ==========================================
+
+    // Daftar lelang yang diikuti pembeli.
+    Route::get('/my-auctions', [
+        MyAuctionController::class, 'index'
+    ])->name('auction.mine.index');
+
+    // Detail lelang dan riwayat penawaran pribadi.
+    Route::get('/my-auctions/{auction}', [
+        MyAuctionController::class, 'show'
+    ])
+        ->whereNumber('auction')
+        ->name('auction.mine.show');
+
 
 });
 

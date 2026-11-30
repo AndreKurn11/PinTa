@@ -184,6 +184,14 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
     ])
         ->whereNumber('listing')
         ->name('direct.checkout.create');
+        
+    // Menyimpan pesanan Direct.
+    Route::post('/checkout/direct/{listing}', [
+        DirectCheckoutController::class,
+        'store'
+    ])
+        ->whereNumber('listing')
+        ->name('direct.checkout.store');
 });
 
 

@@ -398,6 +398,21 @@
 
 
     <main class="checkout-wrap">
+      @if ($errors->any())
+          <div style="background:#fff0f0; color:#b42318;
+                      padding:15px; border-radius:10px;
+                      margin-bottom:20px; font-size:13px;">
+
+              <strong>Periksa kembali data checkout:</strong>
+
+              <ul style="margin:8px 0 0 20px;">
+                  @foreach ($errors->all() as $error)
+                      <li>{{ $error }}</li>
+                  @endforeach
+              </ul>
+
+          </div>
+      @endif
 
         <p class="breadcrumb">
             Beranda / Detail Produk / Checkout
@@ -424,276 +439,281 @@
             $total = $price + $serviceFee + $shippingFee;
         @endphp
 
+        <form action="{{ route('direct.checkout.store', $product->id) }}"
+          method="POST">
+
+        @csrf
+
+          <div class="checkout-grid">
+
+              {{-- KOLOM KIRI --}}
+              <div>
+
+                  {{-- INFORMASI PENERIMA --}}
+                  <section class="checkout-card">
+
+                      <h2 class="section-heading">
+                          <span class="material-symbols-outlined">
+                              location_on
+                          </span>
+
+                          Informasi Penerima
+                      </h2>
+
+                      <div class="buyer-info">
+                          <strong>{{ $user->name }}</strong>
+
+                          <p>{{ $user->email }}</p>
+
+                          <p>
+                              {{ $user->phone ?: 'Nomor telepon belum diisi' }}
+                          </p>
+                      </div>
+
+                      <div class="form-group">
+                          <label for="recipient_name">
+                              Nama Penerima
+                          </label>
+
+                          <input
+                              type="text"
+                              id="recipient_name"
+                              name="recipient_name"
+                              class="form-control"
+                              value="{{ old('recipient_name', $user->name) }}"
+                              maxlength="100"
+                          >
+                      </div>
+
+                      <div class="form-group">
+                          <label for="recipient_phone">
+                              Nomor Telepon
+                          </label>
+
+                          <input
+                              type="tel"
+                              id="recipient_phone"
+                              name="recipient_phone"
+                              class="form-control"
+                              value="{{ old('recipient_phone', $user->phone) }}"
+                              maxlength="20"
+                              placeholder="Contoh: 081234567890"
+                          >
+                      </div>
+
+                      <div class="form-group">
+                          <label for="delivery_address">
+                              Alamat Pengiriman
+                          </label>
+
+                          <textarea
+                              id="delivery_address"
+                              class="form-control"
+                              rows="4"
+                              maxlength="1000"
+                              placeholder="Masukkan alamat lengkap penerima"
+                              name="delivery_address"
+                          >{{ old('delivery_address', $user->address) }}</textarea>
+
+                          <p class="form-hint">
+                              Pastikan alamat lengkap dan mudah ditemukan oleh kurir.
+                          </p>
+                      </div>
+
+                      <div class="form-group">
+                          <label for="notes">
+                              Catatan untuk Penjual (Opsional)
+                          </label>
+
+                          <textarea
+                              id="notes"
+                              name="notes"
+                              class="form-control"
+                              rows="3"
+                              maxlength="2000"
+                              placeholder="Contoh: Mohon dikemas dengan aman."
+                          >{{ old('notes') }}</textarea>
+                      </div>
 
-        <div class="checkout-grid">
-
-            {{-- KOLOM KIRI --}}
-            <div>
-
-                {{-- INFORMASI PENERIMA --}}
-                <section class="checkout-card">
-
-                    <h2 class="section-heading">
-                        <span class="material-symbols-outlined">
-                            location_on
-                        </span>
-
-                        Informasi Penerima
-                    </h2>
-
-                    <div class="buyer-info">
-                        <strong>{{ $user->name }}</strong>
-
-                        <p>{{ $user->email }}</p>
-
-                        <p>
-                            {{ $user->phone ?: 'Nomor telepon belum diisi' }}
-                        </p>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="recipient_name">
-                            Nama Penerima
-                        </label>
-
-                        <input
-                            type="text"
-                            id="recipient_name"
-                            name="recipient_name"
-                            class="form-control"
-                            value="{{ old('recipient_name', $user->name) }}"
-                            maxlength="100"
-                        >
-                    </div>
-
-                    <div class="form-group">
-                        <label for="recipient_phone">
-                            Nomor Telepon
-                        </label>
-
-                        <input
-                            type="tel"
-                            id="recipient_phone"
-                            name="recipient_phone"
-                            class="form-control"
-                            value="{{ old('recipient_phone', $user->phone) }}"
-                            maxlength="20"
-                            placeholder="Contoh: 081234567890"
-                        >
-                    </div>
-
-                    <div class="form-group">
-                        <label for="delivery_address">
-                            Alamat Pengiriman
-                        </label>
-
-                        <textarea
-                            id="delivery_address"
-                            class="form-control"
-                            rows="4"
-                            maxlength="1000"
-                            placeholder="Masukkan alamat lengkap penerima"
-                            name="delivery_address"
-                        >{{ old('delivery_address', $user->address) }}</textarea>
-
-                        <p class="form-hint">
-                            Pastikan alamat lengkap dan mudah ditemukan oleh kurir.
-                        </p>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="notes">
-                            Catatan untuk Penjual (Opsional)
-                        </label>
-
-                        <textarea
-                            id="notes"
-                            name="notes"
-                            class="form-control"
-                            rows="3"
-                            maxlength="2000"
-                            placeholder="Contoh: Mohon dikemas dengan aman."
-                        >{{ old('notes') }}</textarea>
-                    </div>
+                  </section>
+
 
-                </section>
-
+                  {{-- INFORMASI PRODUK --}}
+                  <section class="checkout-card">
 
-                {{-- INFORMASI PRODUK --}}
-                <section class="checkout-card">
+                      <h2 class="section-heading">
+                          <span class="material-symbols-outlined">
+                              shopping_bag
+                          </span>
 
-                    <h2 class="section-heading">
-                        <span class="material-symbols-outlined">
-                            shopping_bag
-                        </span>
+                          Produk yang Dibeli
+                      </h2>
 
-                        Produk yang Dibeli
-                    </h2>
+                      <div class="product-box">
 
-                    <div class="product-box">
+                          @if ($photo)
 
-                        @if ($photo)
+                              <img
+                                  src="{{ asset('storage/' . $photo->image_path) }}"
+                                  alt="{{ $product->title }}"
+                                  class="product-image"
+                              >
 
-                            <img
-                                src="{{ asset('storage/' . $photo->image_path) }}"
-                                alt="{{ $product->title }}"
-                                class="product-image"
-                            >
+                          @else
 
-                        @else
+                              <div class="product-image product-placeholder">
+                                  <span class="material-symbols-outlined">
+                                      image
+                                  </span>
+                              </div>
 
-                            <div class="product-image product-placeholder">
-                                <span class="material-symbols-outlined">
-                                    image
-                                </span>
-                            </div>
+                          @endif
 
-                        @endif
+                          <div>
+                              <span class="product-badge">
+                                  Pembelian Langsung
+                              </span>
 
-                        <div>
-                            <span class="product-badge">
-                                Pembelian Langsung
-                            </span>
+                              <h3 class="product-name">
+                                  {{ $product->title }}
+                              </h3>
 
-                            <h3 class="product-name">
-                                {{ $product->title }}
-                            </h3>
+                              <p class="product-meta">
+                                  {{ $product->category?->name ?? 'Tanpa kategori' }}
+                              </p>
 
-                            <p class="product-meta">
-                                {{ $product->category?->name ?? 'Tanpa kategori' }}
-                            </p>
+                              <p class="product-meta">
+                                  Kondisi:
+                                  {{ $product->item_condition }}
+                              </p>
 
-                            <p class="product-meta">
-                                Kondisi:
-                                {{ $product->item_condition }}
-                            </p>
+                              <p class="product-price">
+                                  Rp {{ number_format($price, 0, ',', '.') }}
+                              </p>
+                          </div>
 
-                            <p class="product-price">
-                                Rp {{ number_format($price, 0, ',', '.') }}
-                            </p>
-                        </div>
+                      </div>
 
-                    </div>
+                  </section>
 
-                </section>
 
+                  {{-- INFORMASI PENJUAL --}}
+                  <section class="checkout-card">
 
-                {{-- INFORMASI PENJUAL --}}
-                <section class="checkout-card">
+                      <h2 class="section-heading">
+                          <span class="material-symbols-outlined">
+                              store
+                          </span>
 
-                    <h2 class="section-heading">
-                        <span class="material-symbols-outlined">
-                            store
-                        </span>
+                          Informasi Penjual
+                      </h2>
 
-                        Informasi Penjual
-                    </h2>
+                      <div class="seller-box">
 
-                    <div class="seller-box">
+                          <div class="seller-avatar">
+                              <span class="material-symbols-outlined">
+                                  person
+                              </span>
+                          </div>
 
-                        <div class="seller-avatar">
-                            <span class="material-symbols-outlined">
-                                person
-                            </span>
-                        </div>
+                          <div>
+                              <strong>
+                                  {{ $product->seller?->name ?? 'Penjual PinTa' }}
+                              </strong>
 
-                        <div>
-                            <strong>
-                                {{ $product->seller?->name ?? 'Penjual PinTa' }}
-                            </strong>
+                              <p>
+                                  Lokasi:
+                                  {{ $product->location }}
+                              </p>
+                          </div>
 
-                            <p>
-                                Lokasi:
-                                {{ $product->location }}
-                            </p>
-                        </div>
+                      </div>
 
-                    </div>
+                  </section>
 
-                </section>
+              </div>
 
-            </div>
 
+              {{-- KOLOM KANAN --}}
+              <aside>
 
-            {{-- KOLOM KANAN --}}
-            <aside>
+                  <section class="checkout-card">
 
-                <section class="checkout-card">
+                      <h2>Ringkasan Pembayaran</h2>
 
-                    <h2>Ringkasan Pembayaran</h2>
+                      <div class="summary-row">
+                          <span>Harga Produk</span>
 
-                    <div class="summary-row">
-                        <span>Harga Produk</span>
+                          <strong>
+                              Rp {{ number_format($price, 0, ',', '.') }}
+                          </strong>
+                      </div>
 
-                        <strong>
-                            Rp {{ number_format($price, 0, ',', '.') }}
-                        </strong>
-                    </div>
+                      <div class="summary-row">
+                          <span>Biaya Layanan PinTa</span>
 
-                    <div class="summary-row">
-                        <span>Biaya Layanan PinTa</span>
+                          <strong>
+                              Rp {{ number_format($serviceFee, 0, ',', '.') }}
+                          </strong>
+                      </div>
 
-                        <strong>
-                            Rp {{ number_format($serviceFee, 0, ',', '.') }}
-                        </strong>
-                    </div>
+                      <div class="summary-row">
+                          <span>Ongkos Kirim</span>
 
-                    <div class="summary-row">
-                        <span>Ongkos Kirim</span>
+                          <strong>
+                              Belum ditentukan
+                          </strong>
+                      </div>
 
-                        <strong>
-                            Belum ditentukan
-                        </strong>
-                    </div>
+                      <div class="summary-total">
+                          <span>Total Sementara</span>
 
-                    <div class="summary-total">
-                        <span>Total Sementara</span>
+                          <strong>
+                              Rp {{ number_format($total, 0, ',', '.') }}
+                          </strong>
+                      </div>
 
-                        <strong>
-                            Rp {{ number_format($total, 0, ',', '.') }}
-                        </strong>
-                    </div>
+                      <div class="payment-info">
 
-                    <div class="payment-info">
+                          <strong>
+                              <span class="material-symbols-outlined">
+                                  verified_user
+                              </span>
 
-                        <strong>
-                            <span class="material-symbols-outlined">
-                                verified_user
-                            </span>
+                              Pembayaran Aman dengan Midtrans
+                          </strong>
 
-                            Pembayaran Aman dengan Midtrans
-                        </strong>
+                          <p>
+                              Pembayaran akan diproses melalui
+                              Midtrans setelah pesanan dikonfirmasi.
+                          </p>
 
-                        <p>
-                            Pembayaran akan diproses melalui
-                            Midtrans setelah pesanan dikonfirmasi.
-                        </p>
+                      </div>
 
-                    </div>
+                      <button type="submit" class="checkout-button"
+                              style="cursor:pointer; opacity:1;">
 
-                    <button type="button"
-                            class="checkout-button"
-                            disabled>
+                          <span class="material-symbols-outlined">
+                              shopping_cart_checkout
+                          </span>
 
-                        <span class="material-symbols-outlined">
-                            lock
-                        </span>
+                          Konfirmasi Pesanan
 
-                        Lanjutkan Pembayaran
+                      </button>
 
-                    </button>
+                      <p class="checkout-note">
+                          Tombol pembayaran akan diaktifkan setelah
+                          proses penyimpanan pesanan dan integrasi
+                          Midtrans selesai.
+                      </p>
 
-                    <p class="checkout-note">
-                        Tombol pembayaran akan diaktifkan setelah
-                        proses penyimpanan pesanan dan integrasi
-                        Midtrans selesai.
-                    </p>
+                  </section>
 
-                </section>
+              </aside>
 
-            </aside>
+          </div>
 
-        </div>
+        </form>
 
     </main>
 

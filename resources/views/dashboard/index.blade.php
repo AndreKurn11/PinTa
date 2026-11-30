@@ -262,6 +262,14 @@
                 @auth
                     @if (auth()->user()->hasRole('pembeli'))
                         <a href="#" class="nav-link">Pesanan Saya</a>
+
+                        <a href="{{ route('auction.mine.index') }}"
+                        class="nav-link">
+
+                            Lelang Saya
+
+                        </a>
+
                         @if (!auth()->user()->hasRole('penjual'))
                             <a href="{{ route('seller.register') }}" class="nav-link">Daftar Penjual</a>
                         @endif

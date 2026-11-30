@@ -53,6 +53,36 @@
         .nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
         .nav-link { font-size: 13px; font-weight: 600; color: #625b55; padding: 9px 8px; }
         .nav-link:hover { color: var(--primary); }
+        .profile-dropdown { position: relative; }
+        .profile-dropdown-btn {
+            display: inline-flex; align-items: center; gap: 6px; padding: 9px 8px;
+            border: 0; border-radius: 10px; background: transparent; color: var(--text);
+            font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+        }
+        .profile-dropdown-btn:hover { color: var(--primary); background: var(--primary-soft); }
+        .profile-dropdown-btn .material-symbols-outlined { font-size: 20px; }
+        .navbar-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #ddd;
+            display: block;
+            flex-shrink: 0;
+        }
+        .profile-dropdown-menu {
+            display: none; position: absolute; top: calc(100% + 10px); right: 0;
+            width: 225px; padding: 7px; border: 1px solid var(--line); border-radius: 13px;
+            background: white; box-shadow: 0 12px 30px rgba(0,0,0,.12); z-index: 100;
+        }
+        .profile-dropdown-menu.show { display: block; }
+        .profile-dropdown-menu a {
+            display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+            border-radius: 8px; color: #514a44; font-size: 12px; font-weight: 600;
+        }
+        .profile-dropdown-menu a:hover { background: var(--primary-soft); color: var(--primary); }
+        .profile-dropdown-menu a .material-symbols-outlined { color: var(--primary); font-size: 19px; }
+        .profile-dropdown-divider { height: 1px; margin: 5px 3px; background: var(--line); }
         .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 11px 17px; border: 0; border-radius: 30px; cursor: pointer; font-size: 13px; font-weight: 700; transition: .2s; }
         .btn-primary { color: white; background: var(--primary); box-shadow: 0 4px 12px #9a5b3d25; }
         .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
@@ -261,18 +291,6 @@
 
                 @auth
                     @if (auth()->user()->hasRole('pembeli'))
-                        <a href="#" class="nav-link">Pesanan Saya</a>
-
-                        <a href="{{ route('auction.mine.index') }}"
-                        class="nav-link">
-
-                            Lelang Saya
-
-                        </a>
-
-                        <a href="{{ route('orders.index') }}" class="nav-link">
-                            Pesanan Saya
-                        </a>
                         @if (!auth()->user()->hasRole('penjual'))
                             <a href="{{ route('seller.register') }}" class="nav-link">Daftar Penjual</a>
                         @endif
@@ -286,7 +304,47 @@
                         <a href="{{ route('seller.dashboard') }}" class="nav-link">Dashboard Penjual</a>
                     @endif
 
-                    <span class="user-name">Halo, <strong>{{ auth()->user()->name }}</strong></span>
+                    <div class="profile-dropdown">
+                        <button type="button"
+                                class="profile-dropdown-btn"
+                                id="profileDropdownBtn"
+                                aria-haspopup="true"
+                                aria-expanded="false">
+                            @if (Auth::user()->avatar_path)
+                                <img
+                                    src="{{ asset('storage/' . Auth::user()->avatar_path) }}"
+                                    alt="Foto Profil"
+                                    class="navbar-avatar"
+                                >
+                            @else
+                                <span class="material-symbols-outlined">
+                                    account_circle
+                                </span>
+                            @endif
+                            <span>{{ auth()->user()->name }}</span>
+                            <span class="material-symbols-outlined">expand_more</span>
+                        </button>
+
+                        <div class="profile-dropdown-menu" id="profileDropdownMenu">
+                            <a href="{{ route('account.edit') }}">
+                                <span class="material-symbols-outlined">manage_accounts</span>
+                                Pengaturan Akun
+                            </a>
+
+                            @if (auth()->user()->hasRole('pembeli'))
+                                <a href="{{ route('orders.index') }}">
+                                    <span class="material-symbols-outlined">receipt_long</span>
+                                    Pesanan Saya
+                                </a>
+
+                                <a href="{{ route('auction.mine.index') }}">
+                                    <span class="material-symbols-outlined">gavel</span>
+                                    Lelang Saya
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+
                     <form action="{{ route('logout') }}" method="POST" class="logout-form">
                         @csrf
                         <button type="submit" class="btn btn-danger">Logout</button>
@@ -519,5 +577,27 @@
         <p>Pindah Tangan Mahasiswa — ruang jual beli, barter, dan lelang kebutuhan mahasiswa.</p>
         <small>&copy; {{ date('Y') }} PinTa. All Rights Reserved.</small>
     </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const button = document.getElementById('profileDropdownBtn');
+            const menu = document.getElementById('profileDropdownMenu');
+
+            if (!button || !menu) return;
+
+            button.addEventListener('click', function (event) {
+                event.stopPropagation();
+                const isOpen = menu.classList.toggle('show');
+                button.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!menu.contains(event.target) && !button.contains(event.target)) {
+                    menu.classList.remove('show');
+                    button.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+    </script>
 </body>
 </html>

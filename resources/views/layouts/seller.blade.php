@@ -102,7 +102,19 @@
             <span><span class="brand-title">PinTa Seller Center</span><span class="brand-subtitle">Ruang pengelolaan tokomu</span></span>
         </a>
         <div class="navbar-actions">
-            <a class="market-link" href="/"><span class="material-symbols-outlined" style="font-size:15px">store</span>Lihat Marketplace</a>
+            <a href="{{ route('account.edit') }}" class="market-link">
+                <span class="material-symbols-outlined" style="font-size:17px">
+                    account_circle
+                </span>
+                Pengaturan Akun
+            </a>
+
+            <a class="market-link" href="/">
+                <span class="material-symbols-outlined" style="font-size:15px">
+                    store
+                </span>
+                Lihat Marketplace
+            </a>
             <div class="seller-user">
                 <span class="seller-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
                 <span><span class="user-name">{{ auth()->user()->name }}</span><span class="user-role" style="display:block">Penjual</span></span>

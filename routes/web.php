@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Auth\RegisterController;
@@ -138,9 +139,9 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         BarterOfferController::class,
         'photo'
     ])
-    ->whereNumber('offer')
-    ->whereNumber('item')
-    ->name('barter.offers.photo');
+        ->whereNumber('offer')
+        ->whereNumber('item')
+        ->name('barter.offers.photo');
 
 
     // ==========================================
@@ -148,29 +149,30 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
     // ==========================================
 
     Route::post('/auctions/{listing}/bids', [
-        BidController::class, 'store'
+        BidController::class,
+        'store'
     ])
         ->whereNumber('listing')
         ->name('auction.bids.store');
 
-    
+
     // ==========================================
     // MY AUCTION ROUTES
     // ==========================================
 
     // Daftar lelang yang diikuti pembeli.
     Route::get('/my-auctions', [
-        MyAuctionController::class, 'index'
+        MyAuctionController::class,
+        'index'
     ])->name('auction.mine.index');
 
     // Detail lelang dan riwayat penawaran pribadi.
     Route::get('/my-auctions/{auction}', [
-        MyAuctionController::class, 'show'
+        MyAuctionController::class,
+        'show'
     ])
         ->whereNumber('auction')
-        ->name('auction.mine.show');
-
-
+        ->name('auction.mine.show')
         ->whereNumber('offer')
         ->whereNumber('item')
         ->name('barter.offers.photo');
@@ -301,16 +303,17 @@ Route::middleware(['auth', 'role:penjual'])
 
         // Daftar lelang milik penjual.
         Route::get('/auctions', [
-            SellerAuctionController::class, 'index'
+            SellerAuctionController::class,
+            'index'
         ])->name('auctions.index');
 
         // Detail dan riwayat penawaran lelang.
         Route::get('/auctions/{auction}', [
-            SellerAuctionController::class, 'show'
+            SellerAuctionController::class,
+            'show'
         ])
             ->whereNumber('auction')
             ->name('auctions.show');
-
     });
 
 
@@ -354,8 +357,18 @@ Route::middleware('auth')->group(function () {
 // AUTHENTICATED ROUTES
 // ==========================================
 
+// AUTHENTICATED ROUTES
+
 Route::middleware('auth')->group(function () {
 
+    // Pengaturan akun
+    Route::get('/account', [AccountController::class, 'edit'])
+        ->name('account.edit');
+
+    Route::put('/account', [AccountController::class, 'update'])
+        ->name('account.update');
+
+    // Logout
     Route::post('/logout', [LoginController::class, 'destroy'])
         ->name('logout');
 });

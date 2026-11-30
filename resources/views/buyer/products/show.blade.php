@@ -316,45 +316,32 @@
 
                     <div class="detail-actions">
 
-                        @auth
+                        
+                    @auth
 
-                            @if (auth()->id() == $product->seller_id)
+                        @if (auth()->id() == $product->seller_id)
 
-                                <button type="button"
-                                        class="btn btn-primary"
-                                        disabled>
+                            <button type="button" class="btn btn-primary" disabled>
+                                Ini Produk Milik Anda
+                            </button>
 
-                                    Ini Produk Milik Anda
+                        @elseif (!auth()->user()->hasRole('pembeli'))
 
-                                </button>
+                            <button type="button" class="btn btn-primary" disabled>
+                                Akses Pembeli Diperlukan
+                            </button>
 
-                            @elseif (!auth()->user()->hasRole('pembeli'))
+                        @elseif ($isBarter)
 
-                                <button type="button"
-                                        class="btn btn-primary"
-                                        disabled>
+                            <a href="{{ route('barter.checkout.create', $product->id) }}"
+                            class="btn btn-barter">
+                                <span class="material-symbols-outlined">
+                                    swap_horiz
+                                </span>
+                                Lanjut Checkout Barter
+                            </a>
 
-                                    Akses Pembeli Diperlukan
-
-                                </button>
-
-                            @elseif ($isBarter)
-
-                                <a href="{{ route(
-                                    'barter.checkout.create',
-                                    $product->id
-                                ) }}"
-                                class="btn btn-barter">
-
-                                    <span class="material-symbols-outlined">
-                                        swap_horiz
-                                    </span>
-
-                                    Lanjut Checkout Barter
-
-                                </a>
-
-                            @elseif ($isAuction)
+                        @elseif ($isAuction)
 
                             <button type="submit"
                                     form="auction-bid-form"
@@ -372,33 +359,29 @@
                                 {{ $auctionStatus === 'running'
                                     ? 'Pasang Penawaran'
                                     : 'Lelang Tidak Tersedia' }}
-
                             </button>
-
-                            @else
-
-                                <button type="button"
-                                        class="btn btn-primary"
-                                        disabled>
-
-                                    Beli Sekarang
-
-                                </button>
-
-                            @endif
 
                         @else
 
-                            <a href="{{ route('login') }}"
-                            class="btn {{ $isBarter
-                                ? 'btn-barter'
-                                : 'btn-primary' }}">
-
-                                Login untuk Melanjutkan
-
+                            <a href="{{ route('direct.checkout.create', $product->id) }}"
+                            class="btn btn-primary">
+                                <span class="material-symbols-outlined">
+                                    shopping_cart
+                                </span>
+                                Beli Sekarang
                             </a>
 
-                        @endauth
+                        @endif
+
+                    @else
+
+                        <a href="{{ route('login') }}"
+                        class="btn {{ $isBarter ? 'btn-barter' : 'btn-primary' }}">
+                            Login untuk Melanjutkan
+                        </a>
+
+                    @endauth
+
 
                     </div>
 

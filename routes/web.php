@@ -14,6 +14,7 @@ use App\Http\Controllers\Seller\SellerDashboardController;
 use App\Http\Controllers\Seller\SellerProductController;
 
 use App\Http\Controllers\Buyer\ProductController;
+use App\Http\Controllers\Buyer\DirectCheckoutController;
 
 use App\Http\Controllers\Buyer\BarterCheckoutController;
 use App\Http\Controllers\Buyer\BarterOfferController;
@@ -174,7 +175,22 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('offer')
         ->whereNumber('item')
         ->name('barter.offers.photo');
+<<<<<<< HEAD
 >>>>>>> 8a57ac3 (fitur: menambahkan fungsionalitas pengaturan akun dengan pembaruan profil dan unggah avatar)
+=======
+
+    // ==========================================
+    // DIRECT CHECKOUT ROUTES
+    // ==========================================
+
+    // Menampilkan halaman checkout produk Direct.
+    Route::get('/checkout/direct/{listing}', [
+        DirectCheckoutController::class,
+        'create'
+    ])
+        ->whereNumber('listing')
+        ->name('direct.checkout.create');
+>>>>>>> 862297c (halaman checkout untuk pembelian tipe direct)
 });
 
 

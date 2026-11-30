@@ -270,6 +270,9 @@
 
                         </a>
 
+                        <a href="{{ route('orders.index') }}" class="nav-link">
+                            Pesanan Saya
+                        </a>
                         @if (!auth()->user()->hasRole('penjual'))
                             <a href="{{ route('seller.register') }}" class="nav-link">Daftar Penjual</a>
                         @endif

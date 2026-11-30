@@ -190,7 +190,18 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
     ])
         ->whereNumber('listing')
         ->name('direct.checkout.create');
+<<<<<<< HEAD
 >>>>>>> 862297c (halaman checkout untuk pembelian tipe direct)
+=======
+        
+    // Menyimpan pesanan Direct.
+    Route::post('/checkout/direct/{listing}', [
+        DirectCheckoutController::class,
+        'store'
+    ])
+        ->whereNumber('listing')
+        ->name('direct.checkout.store');
+>>>>>>> 1c86b74 (menambahkan halaman checkout pada pembelian direct)
 });
 
 

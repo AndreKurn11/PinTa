@@ -16,13 +16,11 @@ class StoreDirectCheckoutRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Metode pembayaran
             'payment_method' => [
                 'required',
                 'in:transfer,cod',
             ],
 
-            // Informasi pembeli/penerima
             'recipient_name' => [
                 'required',
                 'string',
@@ -36,7 +34,6 @@ class StoreDirectCheckoutRequest extends FormRequest
                 'regex:/^[0-9+\-\s()]+$/',
             ],
 
-            // Alamat pengiriman hanya untuk pembayaran online
             'delivery_address' => [
                 'required_if:payment_method,transfer',
                 'nullable',
@@ -44,7 +41,6 @@ class StoreDirectCheckoutRequest extends FormRequest
                 'max:1000',
             ],
 
-            // Lokasi pertemuan hanya untuk COD
             'meeting_location' => [
                 'required_if:payment_method,cod',
                 'nullable',
@@ -52,7 +48,6 @@ class StoreDirectCheckoutRequest extends FormRequest
                 'max:1000',
             ],
 
-            // Jadwal pertemuan hanya untuk COD
             'meeting_datetime' => [
                 'required_if:payment_method,cod',
                 'nullable',
@@ -60,7 +55,6 @@ class StoreDirectCheckoutRequest extends FormRequest
                 'after:now',
             ],
 
-            // Catatan tambahan
             'notes' => [
                 'nullable',
                 'string',

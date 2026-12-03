@@ -312,6 +312,16 @@
             background: #fff3dc;
         }
 
+        .status.cod_pending {
+            color: #9a5b3d;
+            background: #f5e9e2;
+        }
+
+        .status.cod_approved {
+            color: #2563a6;
+            background: #eaf3ff;
+        }
+
         .status.paid {
             color: #2563a6;
             background: #eaf3ff;
@@ -549,9 +559,27 @@
                 ];
 
                 $paymentLabels = [
-                    'transfer' => 'Transfer',
-                    'cod' => 'COD',
+                    'transfer' => 'Pembayaran Online',
+                    'cod' => 'COD / Bayar saat bertemu',
                 ];
+
+                // Status yang ditampilkan disesuaikan dengan metode pembayaran.
+                $displayStatus = $order->status;
+                $displayStatusLabel = $statusLabels[$order->status] ?? ucfirst($order->status);
+
+                // Status khusus pembelian langsung dengan metode COD
+                if ($order->order_type === 'direct' && $order->payment_method === 'cod') {
+                    if ($order->cod_status === 'pending_seller_approval') {
+                        $displayStatus = 'cod_pending';
+                        $displayStatusLabel = 'Menunggu Persetujuan Penjual';
+                    } elseif ($order->cod_status === 'approved') {
+                        $displayStatus = 'cod_approved';
+                        $displayStatusLabel = 'COD Disetujui';
+                    } elseif ($order->cod_status === 'rejected') {
+                        $displayStatus = 'cancelled';
+                        $displayStatusLabel = 'Pengajuan COD Ditolak';
+                    }
+                }
 
                 $product = $order->listing;
                 $imagePath = $product?->primaryImage?->image_path;
@@ -576,12 +604,12 @@
                             </div>
                         </div>
 
-                        <span class="status {{ $order->status }}">
+                        <span class="status {{ $displayStatus }}">
                             <span class="material-symbols-outlined">
                                 circle
                             </span>
 
-                            {{ $statusLabels[$order->status] ?? ucfirst($order->status) }}
+                            {{ $displayStatusLabel }}
                         </span>
                     </div>
 
@@ -642,12 +670,83 @@
                             </strong>
                         </div>
 
+                        @if ($order->payment_method === 'cod')
+                            <div class="payment-info">
+                                Status COD:
+                                <strong>
+                                    @if ($order->cod_status === 'pending_seller_approval')
+                                        Menunggu persetujuan penjual
+                                    @else
+                                        {{ ucfirst(str_replace('_', ' ', $order->cod_status ?? 'Belum ditentukan')) }}
+                                    @endif
+                                </strong>
+                            </div>
+
+                            @if ($order->meeting_location)
+                                <div class="payment-info">
+                                    Lokasi pertemuan:
+                                    <strong>{{ $order->meeting_location }}</strong>
+                                </div>
+                            @endif
+
+                            @if ($order->meeting_datetime)
+                                <div class="payment-info">
+                                    Jadwal pertemuan:
+                                    <strong>
+                                        {{ $order->meeting_datetime->format('d M Y, H:i') }}
+                                    </strong>
+                                </div>
+                            @endif
+                        @endif
+
                         <div class="payment-info">
                             Harga produk:
                             <strong>
                                 Rp {{ number_format((float) $order->item_amount, 0, ',', '.') }}
                             </strong>
                         </div>
+
+                        @if ($order->payment_method === 'transfer' && $order->latestPayment)
+                            <div class="payment-info">
+                                Status pembayaran:
+                                <strong>
+                                    {{ ucfirst(str_replace('_', ' ', $order->latestPayment->status)) }}
+                                </strong>
+                            </div>
+                        @endif
+
+                        @if ($order->order_type === 'direct' && $order->payment_method === 'cod')
+
+                            @if ($order->cod_status === 'pending_seller_approval')
+                                <div class="payment-info" style="width:100%;">
+                                    <strong>Informasi COD:</strong>
+                                    Pengajuan pertemuan sedang menunggu persetujuan penjual.
+                                </div>
+
+                            @elseif ($order->cod_status === 'approved')
+                                <div class="payment-info" style="width:100%;">
+                                    <strong>Pengajuan COD disetujui!</strong><br>
+
+                                    Lokasi pertemuan:
+                                    {{ $order->meeting_location ?? '-' }}<br>
+
+                                    Waktu pertemuan:
+                                    {{ $order->meeting_datetime?->format('d M Y, H:i') ?? '-' }}<br>
+
+                                    Disetujui pada:
+                                    {{ $order->cod_approved_at?->format('d M Y, H:i') ?? '-' }}
+                                </div>
+
+                            @elseif ($order->cod_status === 'rejected')
+                                <div class="payment-info" style="width:100%; color:#b42318;">
+                                    <strong>Pengajuan COD ditolak oleh penjual.</strong><br>
+
+                                    Alasan penolakan:
+                                    {{ $order->cod_rejection_reason ?? 'Tidak ada alasan yang diberikan.' }}
+                                </div>
+                            @endif
+
+                        @endif
 
                     </div>
 

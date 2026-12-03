@@ -1,17 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Checkout Pembelian - PinTa</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
 
     <style>
@@ -19,7 +15,6 @@
             --primary: #9a5b3d;
             --primary-dark: #75432f;
             --primary-soft: #f5e9e2;
-            --surface: #fff;
             --page: #f7f6f4;
             --text: #292521;
             --muted: #827b75;
@@ -55,7 +50,6 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
         }
 
         .brand {
@@ -67,10 +61,6 @@
             font-size: 13px;
             color: var(--muted);
             font-weight: 600;
-        }
-
-        .back-link:hover {
-            color: var(--primary);
         }
 
         .checkout-wrap {
@@ -165,6 +155,7 @@
         .form-hint {
             color: var(--muted);
             font-size: 11px;
+            line-height: 1.6;
             margin-top: 6px;
         }
 
@@ -267,6 +258,104 @@
             margin-top: 4px;
         }
 
+        /* Pilihan metode pembayaran */
+        .payment-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .payment-option {
+            position: relative;
+            display: block;
+            cursor: pointer;
+        }
+
+        .payment-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .payment-option-content {
+            height: 100%;
+            border: 1px solid #ded9d4;
+            border-radius: 12px;
+            padding: 16px;
+            transition: .2s ease;
+        }
+
+        .payment-option input:checked + .payment-option-content {
+            border: 2px solid var(--primary);
+            background: #fcf8f5;
+            padding: 15px;
+        }
+
+        .payment-option-content:hover {
+            border-color: var(--primary);
+        }
+
+        .payment-option-icon {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .payment-option-content strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .payment-option-content p {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .payment-option input:focus-visible + .payment-option-content {
+            outline: 3px solid #9a5b3d40;
+        }
+
+        .conditional-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--line);
+        }
+
+        .conditional-section[hidden] {
+            display: none !important;
+        }
+
+        .conditional-title {
+            font: 700 14px 'Plus Jakarta Sans';
+            margin-bottom: 15px;
+        }
+
+        .method-info {
+            display: flex;
+            gap: 10px;
+            padding: 13px;
+            border-radius: 11px;
+            background: #f5f9ff;
+            color: #315c8c;
+            margin-top: 15px;
+        }
+
+        .method-info .material-symbols-outlined {
+            font-size: 20px;
+        }
+
+        .method-info p {
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
         .summary-row {
             display: flex;
             justify-content: space-between;
@@ -301,7 +390,7 @@
             padding: 14px;
             border: 1px solid #d6e9dc;
             background: #f0faf3;
-            color: #287a55;
+            color: var(--green);
             border-radius: 12px;
             margin-top: 15px;
         }
@@ -330,8 +419,12 @@
             font-weight: 700;
             font-size: 13px;
             margin-top: 18px;
-            cursor: not-allowed;
-            opacity: .65;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .checkout-button:hover {
+            background: var(--primary-dark);
         }
 
         .checkout-note {
@@ -340,6 +433,21 @@
             font-size: 11px;
             line-height: 1.6;
             margin-top: 12px;
+        }
+
+        .error-box {
+            background: #fff0f0;
+            color: #b42318;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .field-error {
+            color: #b42318;
+            font-size: 11px;
+            margin-top: 5px;
         }
 
         .footer {
@@ -378,349 +486,512 @@
                 width: 85px;
                 height: 85px;
             }
+
+            .payment-options {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    {{-- HEADER --}}
-    <header class="header">
-        <a href="{{ route('products.show', $product->id) }}"
-           class="back-link">
-            ← Kembali ke Produk
-        </a>
+<header class="header">
+    <a href="{{ route('products.show', $product->id) }}" class="back-link">
+        ← Kembali ke Produk
+    </a>
 
-        <a href="{{ route('dashboard') }}" class="brand">
-            PINTA
-        </a>
-    </header>
+    <a href="{{ route('dashboard') }}" class="brand">PINTA</a>
+</header>
 
+<main class="checkout-wrap">
 
-    <main class="checkout-wrap">
-      @if ($errors->any())
-          <div style="background:#fff0f0; color:#b42318;
-                      padding:15px; border-radius:10px;
-                      margin-bottom:20px; font-size:13px;">
+    @if ($errors->any())
+        <div class="error-box">
+            <strong>Periksa kembali data checkout:</strong>
+            <ul style="margin:8px 0 0 20px;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-              <strong>Periksa kembali data checkout:</strong>
+    <p class="breadcrumb">Beranda / Detail Produk / Checkout</p>
 
-              <ul style="margin:8px 0 0 20px;">
-                  @foreach ($errors->all() as $error)
-                      <li>{{ $error }}</li>
-                  @endforeach
-              </ul>
+    <h1 class="page-title">Checkout Pembelian</h1>
 
-          </div>
-      @endif
+    <p class="page-subtitle">
+        Periksa detail produk dan pilih cara pembayaran yang kamu inginkan.
+    </p>
 
-        <p class="breadcrumb">
-            Beranda / Detail Produk / Checkout
-        </p>
+    @php
+        $photo = $product->primaryImage ?? $product->images->first();
 
-        <h1 class="page-title">Checkout Pembelian</h1>
+        $price = (float) $product->price;
+        $serviceFee = 0;
+        $shippingFee = 0;
+        $total = $price + $serviceFee + $shippingFee;
 
-        <p class="page-subtitle">
-            Periksa detail produk dan lengkapi informasi pengiriman sebelum melakukan pembayaran.
-        </p>
+        $selectedMethod = old('payment_method', '');
+    @endphp
 
-
-        @php
-            $photo = $product->primaryImage ?? $product->images->first();
-
-            $price = (float) $product->price;
-
-            // Biaya layanan sementara 0%.
-            $serviceFee = 0;
-
-            // Ongkos kirim belum ditentukan.
-            $shippingFee = 0;
-
-            $total = $price + $serviceFee + $shippingFee;
-        @endphp
-
-        <form action="{{ route('direct.checkout.store', $product->id) }}"
-          method="POST">
+    <form action="{{ route('direct.checkout.store', $product->id) }}"
+          method="POST"
+          id="directCheckoutForm">
 
         @csrf
 
-          <div class="checkout-grid">
-
-              {{-- KOLOM KIRI --}}
-              <div>
-
-                  {{-- INFORMASI PENERIMA --}}
-                  <section class="checkout-card">
-
-                      <h2 class="section-heading">
-                          <span class="material-symbols-outlined">
-                              location_on
-                          </span>
-
-                          Informasi Penerima
-                      </h2>
-
-                      <div class="buyer-info">
-                          <strong>{{ $user->name }}</strong>
-
-                          <p>{{ $user->email }}</p>
-
-                          <p>
-                              {{ $user->phone ?: 'Nomor telepon belum diisi' }}
-                          </p>
-                      </div>
-
-                      <div class="form-group">
-                          <label for="recipient_name">
-                              Nama Penerima
-                          </label>
-
-                          <input
-                              type="text"
-                              id="recipient_name"
-                              name="recipient_name"
-                              class="form-control"
-                              value="{{ old('recipient_name', $user->name) }}"
-                              maxlength="100"
-                          >
-                      </div>
-
-                      <div class="form-group">
-                          <label for="recipient_phone">
-                              Nomor Telepon
-                          </label>
-
-                          <input
-                              type="tel"
-                              id="recipient_phone"
-                              name="recipient_phone"
-                              class="form-control"
-                              value="{{ old('recipient_phone', $user->phone) }}"
-                              maxlength="20"
-                              placeholder="Contoh: 081234567890"
-                          >
-                      </div>
-
-                      <div class="form-group">
-                          <label for="delivery_address">
-                              Alamat Pengiriman
-                          </label>
-
-                          <textarea
-                              id="delivery_address"
-                              class="form-control"
-                              rows="4"
-                              maxlength="1000"
-                              placeholder="Masukkan alamat lengkap penerima"
-                              name="delivery_address"
-                          >{{ old('delivery_address', $user->address) }}</textarea>
-
-                          <p class="form-hint">
-                              Pastikan alamat lengkap dan mudah ditemukan oleh kurir.
-                          </p>
-                      </div>
-
-                      <div class="form-group">
-                          <label for="notes">
-                              Catatan untuk Penjual (Opsional)
-                          </label>
-
-                          <textarea
-                              id="notes"
-                              name="notes"
-                              class="form-control"
-                              rows="3"
-                              maxlength="2000"
-                              placeholder="Contoh: Mohon dikemas dengan aman."
-                          >{{ old('notes') }}</textarea>
-                      </div>
-
-                  </section>
-
-
-                  {{-- INFORMASI PRODUK --}}
-                  <section class="checkout-card">
-
-                      <h2 class="section-heading">
-                          <span class="material-symbols-outlined">
-                              shopping_bag
-                          </span>
-
-                          Produk yang Dibeli
-                      </h2>
-
-                      <div class="product-box">
-
-                          @if ($photo)
-
-                              <img
-                                  src="{{ asset('storage/' . $photo->image_path) }}"
-                                  alt="{{ $product->title }}"
-                                  class="product-image"
-                              >
-
-                          @else
-
-                              <div class="product-image product-placeholder">
-                                  <span class="material-symbols-outlined">
-                                      image
-                                  </span>
-                              </div>
-
-                          @endif
-
-                          <div>
-                              <span class="product-badge">
-                                  Pembelian Langsung
-                              </span>
-
-                              <h3 class="product-name">
-                                  {{ $product->title }}
-                              </h3>
-
-                              <p class="product-meta">
-                                  {{ $product->category?->name ?? 'Tanpa kategori' }}
-                              </p>
-
-                              <p class="product-meta">
-                                  Kondisi:
-                                  {{ $product->item_condition }}
-                              </p>
-
-                              <p class="product-price">
-                                  Rp {{ number_format($price, 0, ',', '.') }}
-                              </p>
-                          </div>
-
-                      </div>
-
-                  </section>
-
-
-                  {{-- INFORMASI PENJUAL --}}
-                  <section class="checkout-card">
-
-                      <h2 class="section-heading">
-                          <span class="material-symbols-outlined">
-                              store
-                          </span>
-
-                          Informasi Penjual
-                      </h2>
-
-                      <div class="seller-box">
-
-                          <div class="seller-avatar">
-                              <span class="material-symbols-outlined">
-                                  person
-                              </span>
-                          </div>
-
-                          <div>
-                              <strong>
-                                  {{ $product->seller?->name ?? 'Penjual PinTa' }}
-                              </strong>
-
-                              <p>
-                                  Lokasi:
-                                  {{ $product->location }}
-                              </p>
-                          </div>
-
-                      </div>
-
-                  </section>
-
-              </div>
-
-
-              {{-- KOLOM KANAN --}}
-              <aside>
-
-                  <section class="checkout-card">
-
-                      <h2>Ringkasan Pembayaran</h2>
-
-                      <div class="summary-row">
-                          <span>Harga Produk</span>
-
-                          <strong>
-                              Rp {{ number_format($price, 0, ',', '.') }}
-                          </strong>
-                      </div>
-
-                      <div class="summary-row">
-                          <span>Biaya Layanan PinTa</span>
-
-                          <strong>
-                              Rp {{ number_format($serviceFee, 0, ',', '.') }}
-                          </strong>
-                      </div>
-
-                      <div class="summary-row">
-                          <span>Ongkos Kirim</span>
-
-                          <strong>
-                              Belum ditentukan
-                          </strong>
-                      </div>
-
-                      <div class="summary-total">
-                          <span>Total Sementara</span>
-
-                          <strong>
-                              Rp {{ number_format($total, 0, ',', '.') }}
-                          </strong>
-                      </div>
-
-                      <div class="payment-info">
-
-                          <strong>
-                              <span class="material-symbols-outlined">
-                                  verified_user
-                              </span>
-
-                              Pembayaran Aman dengan Midtrans
-                          </strong>
-
-                          <p>
-                              Pembayaran akan diproses melalui
-                              Midtrans setelah pesanan dikonfirmasi.
-                          </p>
-
-                      </div>
-
-                      <button type="submit" class="checkout-button"
-                              style="cursor:pointer; opacity:1;">
-
-                          <span class="material-symbols-outlined">
-                              shopping_cart_checkout
-                          </span>
-
-                          Konfirmasi Pesanan
-
-                      </button>
-
-                      <p class="checkout-note">
-                          Tombol pembayaran akan diaktifkan setelah
-                          proses penyimpanan pesanan dan integrasi
-                          Midtrans selesai.
-                      </p>
-
-                  </section>
-
-              </aside>
-
-          </div>
-
-        </form>
-
-    </main>
-
-
-    <footer class="footer">
-        &copy; {{ date('Y') }} PinTa — Pindah Tangan Mahasiswa Jambi
-    </footer>
+        <div class="checkout-grid">
+
+            {{-- KOLOM KIRI --}}
+            <div>
+
+                {{-- INFORMASI PEMBELI --}}
+                <section class="checkout-card">
+
+                    <h2 class="section-heading">
+                        <span class="material-symbols-outlined">person</span>
+                        Informasi Pembeli
+                    </h2>
+
+                    <div class="buyer-info">
+                        <strong>{{ $user->name }}</strong>
+                        <p>{{ $user->email }}</p>
+                        <p>{{ $user->phone ?: 'Nomor telepon belum diisi' }}</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipient_name">Nama Penerima</label>
+                        <input
+                            type="text"
+                            id="recipient_name"
+                            name="recipient_name"
+                            class="form-control"
+                            value="{{ old('recipient_name', $user->name) }}"
+                            maxlength="100"
+                            required
+                        >
+                        @error('recipient_name')
+                            <p class="field-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipient_phone">Nomor Telepon</label>
+                        <input
+                            type="tel"
+                            id="recipient_phone"
+                            name="recipient_phone"
+                            class="form-control"
+                            value="{{ old('recipient_phone', $user->phone) }}"
+                            maxlength="20"
+                            placeholder="Contoh: 081234567890"
+                            required
+                        >
+                        @error('recipient_phone')
+                            <p class="field-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                </section>
+
+                {{-- METODE PEMBAYARAN --}}
+                <section class="checkout-card">
+
+                    <h2 class="section-heading">
+                        <span class="material-symbols-outlined">payments</span>
+                        Metode Pembayaran
+                    </h2>
+
+                    <p class="form-hint" style="margin-top:-10px; margin-bottom:16px;">
+                        Pilih salah satu metode pembayaran untuk melanjutkan pesanan.
+                    </p>
+
+                    <div class="payment-options">
+
+                        <label class="payment-option">
+                            <input
+                                type="radio"
+                                name="payment_method"
+                                value="cod"
+                                {{ $selectedMethod === 'cod' ? 'checked' : '' }}
+                                required
+                            >
+
+                            <div class="payment-option-content">
+                                <div class="payment-option-icon">
+                                    <span class="material-symbols-outlined">handshake</span>
+                                </div>
+
+                                <strong>COD / Bayar saat bertemu</strong>
+
+                                <p>
+                                    Bertemu langsung dengan penjual, periksa barang,
+                                    lalu lakukan pembayaran secara tunai.
+                                </p>
+                            </div>
+                        </label>
+
+                        <label class="payment-option">
+                            <input
+                                type="radio"
+                                name="payment_method"
+                                value="transfer"
+                                {{ $selectedMethod === 'transfer' ? 'checked' : '' }}
+                                required
+                            >
+
+                            <div class="payment-option-content">
+                                <div class="payment-option-icon">
+                                    <span class="material-symbols-outlined">account_balance</span>
+                                </div>
+
+                                <strong>Pembayaran Online</strong>
+
+                                <p>
+                                    Bayar secara online melalui metode pembayaran
+                                    yang tersedia di Midtrans.
+                                </p>
+                            </div>
+                        </label>
+
+                    </div>
+
+                    @error('payment_method')
+                        <p class="field-error">{{ $message }}</p>
+                    @enderror
+
+                    {{-- FORM KHUSUS COD --}}
+                    <div
+                        id="codFields"
+                        class="conditional-section"
+                        {{ $selectedMethod === 'cod' ? '' : 'hidden' }}
+                    >
+
+                        <h3 class="conditional-title">
+                            <span class="material-symbols-outlined" style="vertical-align:middle;color:var(--primary);">
+                                location_on
+                            </span>
+                            Atur Lokasi dan Jadwal Pertemuan
+                        </h3>
+
+                        <div class="form-group">
+                            <label for="meeting_location">Lokasi Pertemuan</label>
+
+                            <textarea
+                                id="meeting_location"
+                                name="meeting_location"
+                                class="form-control"
+                                rows="3"
+                                maxlength="1000"
+                                placeholder="Contoh: Gerbang utama Universitas Jambi, Mendalo"
+                                {{ $selectedMethod === 'cod' ? 'required' : '' }}
+                            >{{ old('meeting_location') }}</textarea>
+
+                            <p class="form-hint">
+                                Masukkan lokasi yang jelas agar penjual mudah menemukan titik pertemuan.
+                            </p>
+
+                            @error('meeting_location')
+                                <p class="field-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label for="meeting_datetime">Tanggal dan Waktu Pertemuan</label>
+
+                            <input
+                                type="datetime-local"
+                                id="meeting_datetime"
+                                name="meeting_datetime"
+                                class="form-control"
+                                value="{{ old('meeting_datetime') }}"
+                                min="{{ now()->format('Y-m-d\TH:i') }}"
+                                {{ $selectedMethod === 'cod' ? 'required' : '' }}
+                            >
+
+                            <p class="form-hint">
+                                Jadwal ini merupakan usulan dan masih menunggu persetujuan penjual.
+                            </p>
+
+                            @error('meeting_datetime')
+                                <p class="field-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="method-info">
+                            <span class="material-symbols-outlined">info</span>
+                            <p>
+                                Setelah pesanan diajukan, penjual akan memeriksa lokasi
+                                dan jadwal pertemuan. Kamu belum perlu membayar sekarang.
+                                Pembayaran dilakukan secara tunai saat bertemu.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    {{-- FORM KHUSUS PEMBAYARAN ONLINE --}}
+                    <div
+                        id="onlineFields"
+                        class="conditional-section"
+                        {{ $selectedMethod === 'transfer' ? '' : 'hidden' }}
+                    >
+
+                        <h3 class="conditional-title">
+                            <span class="material-symbols-outlined" style="vertical-align:middle;color:var(--primary);">
+                                local_shipping
+                            </span>
+                            Alamat Pengiriman
+                        </h3>
+
+                        <div class="form-group">
+                            <label for="delivery_address">Alamat Lengkap</label>
+
+                            <textarea
+                                id="delivery_address"
+                                name="delivery_address"
+                                class="form-control"
+                                rows="4"
+                                maxlength="1000"
+                                placeholder="Masukkan nama jalan, nomor rumah, kelurahan, kecamatan, dan kota"
+                                {{ $selectedMethod === 'transfer' ? 'required' : '' }}
+                            >{{ old('delivery_address', $user->address) }}</textarea>
+
+                            <p class="form-hint">
+                                Pastikan alamat lengkap agar barang dapat dikirim ke tujuan yang benar.
+                            </p>
+
+                            @error('delivery_address')
+                                <p class="field-error">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="method-info">
+                            <span class="material-symbols-outlined">verified_user</span>
+                            <p>
+                                Pembayaran online akan diproses melalui Midtrans.
+                                Kamu akan diarahkan ke proses pembayaran setelah
+                                integrasi pembayaran diaktifkan.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    {{-- CATATAN --}}
+                    <div class="form-group" style="margin-top:20px;">
+                        <label for="notes">Catatan untuk Penjual (Opsional)</label>
+
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            class="form-control"
+                            rows="3"
+                            maxlength="2000"
+                            placeholder="Tambahkan catatan jika diperlukan..."
+                        >{{ old('notes') }}</textarea>
+                    </div>
+
+                </section>
+
+                {{-- INFORMASI PRODUK --}}
+                <section class="checkout-card">
+
+                    <h2 class="section-heading">
+                        <span class="material-symbols-outlined">shopping_bag</span>
+                        Produk yang Dibeli
+                    </h2>
+
+                    <div class="product-box">
+
+                        @if ($photo)
+                            <img
+                                src="{{ asset('storage/' . $photo->image_path) }}"
+                                alt="{{ $product->title }}"
+                                class="product-image"
+                            >
+                        @else
+                            <div class="product-image product-placeholder">
+                                <span class="material-symbols-outlined">image</span>
+                            </div>
+                        @endif
+
+                        <div>
+                            <span class="product-badge">Pembelian Langsung</span>
+
+                            <h3 class="product-name">{{ $product->title }}</h3>
+
+                            <p class="product-meta">
+                                {{ $product->category?->name ?? 'Tanpa kategori' }}
+                            </p>
+
+                            <p class="product-meta">
+                                Kondisi: {{ $product->item_condition }}
+                            </p>
+
+                            <p class="product-price">
+                                Rp {{ number_format($price, 0, ',', '.') }}
+                            </p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                {{-- INFORMASI PENJUAL --}}
+                <section class="checkout-card">
+
+                    <h2 class="section-heading">
+                        <span class="material-symbols-outlined">store</span>
+                        Informasi Penjual
+                    </h2>
+
+                    <div class="seller-box">
+
+                        <div class="seller-avatar">
+                            <span class="material-symbols-outlined">person</span>
+                        </div>
+
+                        <div>
+                            <strong>
+                                {{ $product->seller?->name ?? 'Penjual PinTa' }}
+                            </strong>
+
+                            <p>Lokasi: {{ $product->location }}</p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            {{-- KOLOM KANAN --}}
+            <aside>
+
+                <section class="checkout-card">
+
+                    <h2>Ringkasan Pembayaran</h2>
+
+                    <div class="summary-row">
+                        <span>Harga Produk</span>
+                        <strong>Rp {{ number_format($price, 0, ',', '.') }}</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Biaya Layanan PinTa</span>
+                        <strong>Rp {{ number_format($serviceFee, 0, ',', '.') }}</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Ongkos Kirim</span>
+                        <strong id="shippingSummary">Belum ditentukan</strong>
+                    </div>
+
+                    <div class="summary-total">
+                        <span>Total Sementara</span>
+                        <strong>Rp {{ number_format($total, 0, ',', '.') }}</strong>
+                    </div>
+
+                    <div class="payment-info">
+                        <strong>
+                            <span class="material-symbols-outlined" style="vertical-align:middle;">
+                                shield
+                            </span>
+                            Transaksi Aman di PinTa
+                        </strong>
+
+                        <p id="paymentSummaryText">
+                            Pilih metode pembayaran untuk melihat informasi transaksi.
+                        </p>
+                    </div>
+
+                    <button type="submit" class="checkout-button">
+                        <span class="material-symbols-outlined">shopping_cart_checkout</span>
+                        <span id="submitButtonText">Konfirmasi Pesanan</span>
+                    </button>
+
+                    <p class="checkout-note" id="checkoutNote">
+                        Pastikan informasi pesanan sudah benar sebelum melanjutkan.
+                    </p>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+</main>
+
+<footer class="footer">
+    &copy; {{ date('Y') }} PinTa — Pindah Tangan Mahasiswa Jambi
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const methodInputs = document.querySelectorAll('input[name="payment_method"]');
+
+    const codFields = document.getElementById('codFields');
+    const onlineFields = document.getElementById('onlineFields');
+
+    const meetingLocation = document.getElementById('meeting_location');
+    const meetingDatetime = document.getElementById('meeting_datetime');
+    const deliveryAddress = document.getElementById('delivery_address');
+
+    const submitButtonText = document.getElementById('submitButtonText');
+    const paymentSummaryText = document.getElementById('paymentSummaryText');
+    const checkoutNote = document.getElementById('checkoutNote');
+
+    function updatePaymentMethod() {
+        const selected = document.querySelector('input[name="payment_method"]:checked');
+        const method = selected ? selected.value : null;
+
+        const isCod = method === 'cod';
+        const isOnline = method === 'transfer';
+
+        codFields.hidden = !isCod;
+        onlineFields.hidden = !isOnline;
+
+        meetingLocation.required = isCod;
+        meetingDatetime.required = isCod;
+        deliveryAddress.required = isOnline;
+
+        if (isCod) {
+            submitButtonText.textContent = 'Ajukan Pesanan COD';
+
+            paymentSummaryText.textContent =
+                'Pembayaran dilakukan secara tunai saat bertemu setelah jadwal disetujui penjual.';
+
+            checkoutNote.textContent =
+                'Pengajuan COD akan dikirim kepada penjual untuk mendapatkan persetujuan.';
+        } else if (isOnline) {
+            submitButtonText.textContent = 'Lanjutkan Pembayaran Online';
+
+            paymentSummaryText.textContent =
+                'Pembayaran online akan diproses melalui Midtrans setelah pesanan dibuat.';
+
+            checkoutNote.textContent =
+                'Kamu akan melanjutkan ke proses pembayaran online setelah integrasi Midtrans tersedia.';
+        } else {
+            submitButtonText.textContent = 'Konfirmasi Pesanan';
+
+            paymentSummaryText.textContent =
+                'Pilih metode pembayaran untuk melihat informasi transaksi.';
+
+            checkoutNote.textContent =
+                'Pastikan informasi pesanan sudah benar sebelum melanjutkan.';
+        }
+    }
+
+    methodInputs.forEach(function (input) {
+        input.addEventListener('change', updatePaymentMethod);
+    });
+
+    updatePaymentMethod();
+});
+</script>
 
 </body>
 </html>

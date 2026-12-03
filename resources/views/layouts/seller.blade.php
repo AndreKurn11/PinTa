@@ -134,6 +134,11 @@
             <a href="{{ route('seller.dashboard') }}" class="{{ request()->routeIs('seller.dashboard') ? 'active' : '' }}">
                 <span class="material-symbols-outlined">dashboard</span>Dashboard
             </a>
+            <a href="{{ route('seller.direct-orders.index') }}"
+                class="{{ request()->routeIs('seller.direct-orders.*') ? 'active' : '' }}">
+                <span class="material-symbols-outlined">handshake</span>
+                Pengajuan COD
+            </a>
             <a href="{{ route('seller.products.index') }}" class="{{ request()->routeIs('seller.products.*') ? 'active' : '' }}">
                 <span class="material-symbols-outlined">inventory_2</span>Kelola Produk
             </a>

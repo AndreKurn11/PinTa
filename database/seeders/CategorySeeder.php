@@ -13,9 +13,8 @@ class CategorySeeder extends Seeder
         $categories = [
             'fashion' => 'Fashion',
             'elektronik' => 'Elektronik',
-            'makanan-minuman' => 'Makanan dan Minuman',
-            'kerajinan' => 'Kerajinan',
-            'rumah-tangga' => 'Rumah Tangga',
+            'buku-alat-tulis' => 'Buku dan Alat Tulis',
+            'perlengkapan-kos' => 'Perlengkapan Kos',
         ];
 
         $parents = [];
@@ -33,10 +32,9 @@ class CategorySeeder extends Seeder
         // Kategori anak
         $children = [
             'fashion' => [
-                'pakaian-pria' => 'Pakaian Pria',
-                'pakaian-wanita' => 'Pakaian Wanita',
-                'tas-dompet' => 'Tas dan Dompet',
-                'sepatu-sandal' => 'Sepatu dan Sandal',
+                'pakaian' => 'Pakaian',
+                'tas' => 'Tas',
+                'sepatu' => 'Sepatu',
             ],
 
             'elektronik' => [
@@ -45,22 +43,16 @@ class CategorySeeder extends Seeder
                 'aksesoris-elektronik' => 'Aksesoris Elektronik',
             ],
 
-            'makanan-minuman' => [
-                'makanan-ringan' => 'Makanan Ringan',
-                'makanan-tradisional' => 'Makanan Tradisional',
-                'minuman' => 'Minuman',
+            'buku-alat-tulis' => [
+                'buku-kuliah' => 'Buku Kuliah',
+                'alat-tulis' => 'Alat Tulis',
+                'modul-catatan' => 'Modul dan Catatan',
             ],
 
-            'kerajinan' => [
-                'kerajinan-tangan' => 'Kerajinan Tangan',
-                'dekorasi' => 'Dekorasi',
-                'aksesoris-handmade' => 'Aksesoris Handmade',
-            ],
-
-            'rumah-tangga' => [
+            'perlengkapan-kos' => [
+                'perabot-kos' => 'Perabot Kos',
                 'peralatan-dapur' => 'Peralatan Dapur',
-                'perabot-rumah' => 'Perabot Rumah',
-                'perlengkapan-rumah' => 'Perlengkapan Rumah',
+                'perlengkapan-tidur' => 'Perlengkapan Tidur',
             ],
         ];
 

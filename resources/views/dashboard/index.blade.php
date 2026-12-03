@@ -170,7 +170,7 @@
             color: #985b3b; font-size: 11px; font-weight: 700;
         }
         .product-tag.mode-barter { background: #f6eaff; color: #8519b4; }
-        .product-tag.mode-auction { background: #fff2df; color: #b65300; }
+        .product-tag.mode-auction { background: #fff2d6; color: #a66a12; }
         .favorite-mark {
             position: absolute; z-index: 2; top: 14px; right: 14px; width: 42px; height: 42px;
             display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.94);
@@ -203,7 +203,8 @@
             text-decoration: none; text-align: center; white-space: nowrap;
         }
         .product-card .product-action.mode-barter { background: #821eaa; }
-        .product-card .product-action.mode-auction { background: #b65300; }
+        .product-card .product-action.mode-auction { background: #a66a12; }
+        .product-card:has(.mode-auction) .price { color: #855912; }
         footer { margin-top: 40px; padding: 30px 20px; background: #302923; color: white; text-align: center; }
         footer p { margin-top: 7px; color: #c8beb6; font-size: 12px; }
         footer small { display: block; margin-top: 18px; color: #a99e95; font-size: 10px; }
@@ -493,6 +494,10 @@
                                         'auction' => 'Ikuti Lelang',
                                     ][$product->sale_mode] ?? 'Lihat Detail';
 
+                                    $displayPrice = $product->sale_mode === 'auction'
+                                        ? $product->auction?->current_price
+                                        : $product->price;
+                                    
                                     $priceLabel = [
                                         'direct' => 'Harga',
                                         'barter' => 'Perkiraan Nilai',
@@ -535,10 +540,16 @@
                                         <div class="product-footer">
                                             <div class="price-wrap">
                                                 <span class="price-label">{{ $priceLabel }}</span>
-                                                @if ($product->price !== null)
-                                                    <p class="price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                                                @if ($displayPrice !== null)
+                                                    <p class="price">
+                                                        Rp {{ number_format($displayPrice, 0, ',', '.') }}
+                                                    </p>
                                                 @else
-                                                    <p class="price">Barter</p>
+                                                    <p class="price">
+                                                        {{ $product->sale_mode === 'auction'
+                                                            ? 'Belum tersedia'
+                                                            : 'Barter' }}
+                                                    </p>
                                                 @endif
                                             </div>
 

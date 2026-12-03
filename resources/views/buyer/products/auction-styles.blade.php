@@ -19,4 +19,37 @@
     .auction-feedback { padding: 12px; border-radius: 10px; margin: 12px 0; font-size: 13px; }
     .auction-feedback.success { background: #e8f5ec; color: #256542; }
     .auction-feedback.error { background: #fff0ef; color: #9d2929; }
+    .auction-numeric {
+        display: flex;
+        align-items: center;
+        border: 1px solid #ead6ae;
+        border-radius: 12px;
+        background: #faf9f8;
+        overflow: hidden;
+    }
+    .auction-numeric > span {
+        padding-left: 12px;
+        color: #855912;
+        font-weight: 700;
+    }
+    .auction-numeric input {
+        border: 0;
+        color: #54350d;
+        -webkit-text-fill-color: #54350d;
+        min-width: 0;
+        background: transparent;
+    }
+    .auction-numeric:focus-within {
+        outline: 2px solid #a66a12;
+        outline-offset: 2px;
+    }
+    .auction-feedback[hidden] {
+        display: none;
+    }
+    .auction-bid-preview input[aria-invalid="true"] {
+        color: #9d2929;
+    }
+    .btn-auction:hover:not(:disabled) {
+        background: #855912;
+    }
 </style>

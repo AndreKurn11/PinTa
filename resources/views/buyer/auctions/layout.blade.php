@@ -16,6 +16,26 @@
             <span>{{ auth()->user()->name }}</span>
         </nav>
     </header>
-    <main class="container">@yield('content')</main>
+
+    <main class="container">
+
+        @if(session('auction_success'))
+
+            <p class="auction-success" role="status">
+                {{ session('auction_success') }}
+            </p>
+
+        @endif
+
+        @yield('content')
+
+        <p id="auction-poll-status"
+        class="muted"
+        role="status"></p>
+
+    </main>
+
+@include('buyer.auctions.polling')
+
 </body>
 </html>

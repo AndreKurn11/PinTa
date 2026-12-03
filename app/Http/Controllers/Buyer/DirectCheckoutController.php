@@ -10,6 +10,10 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Models\Payment;
+use App\Services\MidtransService;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class DirectCheckoutController extends Controller
 {
@@ -77,14 +81,61 @@ class DirectCheckoutController extends Controller
                 ->first();
 
             if ($existingOrder) {
-                if ((int) $existingOrder->buyer_id === (int) $user->id) {
-                    return $existingOrder;
+                if ((int) $existingOrder->buyer_id !== (int) $user->id) {
+                    abort(
+                        409,
+                        'Produk sedang dalam proses transaksi dan tidak tersedia.'
+                    );
                 }
 
-                abort(
-                    409,
-                    'Produk sedang dalam proses transaksi dan tidak tersedia.'
-                );
+                // Pesanan yang sudah dibayar atau diproses tidak boleh diubah.
+                if ($existingOrder->status !== 'awaiting_payment') {
+                    abort(
+                        409,
+                        'Pesanan sebelumnya sudah diproses dan tidak dapat diubah.'
+                    );
+                }
+
+                // Batalkan percobaan pembayaran sebelumnya jika ada.
+                $existingOrder->payments()
+                    ->where('status', 'pending')
+                    ->update(['status' => 'cancelled']);
+
+                $paymentMethod = $validated['payment_method'];
+                $isCod = $paymentMethod === 'cod';
+
+                // Perbarui pesanan lama sesuai metode pembayaran yang dipilih.
+                $existingOrder->update([
+                    'payment_method' => $paymentMethod,
+
+                    'recipient_name' => $validated['recipient_name'],
+                    'recipient_phone' => $validated['recipient_phone'],
+
+                    'delivery_address' => $isCod
+                        ? null
+                        : $validated['delivery_address'],
+
+                    'meeting_location' => $isCod
+                        ? $validated['meeting_location']
+                        : null,
+
+                    'meeting_datetime' => $isCod
+                        ? $validated['meeting_datetime']
+                        : null,
+
+                    'cod_status' => $isCod
+                        ? 'pending_seller_approval'
+                        : null,
+
+                    'cod_rejection_reason' => null,
+                    'cod_approved_at' => null,
+                    'cod_buyer_confirmed_at' => null,
+                    'cod_seller_confirmed_at' => null,
+
+                    'notes' => $validated['notes'] ?? null,
+                ]);
+
+                return $existingOrder->fresh();
             }
 
             // Harga selalu diambil dari database.
@@ -157,9 +208,77 @@ class DirectCheckoutController extends Controller
             ? 'Pengajuan COD berhasil dikirim. Menunggu persetujuan penjual.'
             : 'Pesanan berhasil dibuat. Silakan lanjutkan pembayaran.';
 
+
+        // ==========================================
+        // PEMBAYARAN ONLINE MIDTRANS
+        // ==========================================
+
+        if ($order->payment_method === 'transfer') {
+
+            try {
+
+                // Minta Snap Token ke Midtrans.
+                $midtrans = app(MidtransService::class);
+
+                $snapData = $midtrans->createSnapTransaction($order);
+
+                // Simpan informasi pembayaran.
+                Payment::create([
+                    'order_id' => $order->id,
+                    'provider' => 'midtrans',
+
+                    'transaction_id' => $snapData['transaction_id'],
+                    'snap_token' => $snapData['snap_token'],
+                    'redirect_url' => $snapData['redirect_url'],
+
+                    'amount' => $order->total_amount,
+                    'status' => 'pending',
+                ]);
+
+                // Ambil kembali data produk untuk halaman checkout.
+                $product = Listing::with([
+                    'seller',
+                    'category',
+                    'primaryImage',
+                    'images',
+                ])->findOrFail($order->listing_id);
+
+                // Tampilkan kembali halaman checkout dan buka Snap Popup.
+                return view('buyer.checkout.direct', [
+                    'product' => $product,
+                    'user' => $request->user(),
+                    'order' => $order,
+                    'snapToken' => $snapData['snap_token'],
+                ]);
+            } catch (Throwable $e) {
+
+                // Catat error untuk diperiksa di log Laravel.
+                Log::error('Gagal membuat transaksi Midtrans', [
+                    'order_id' => $order->id,
+                    'error' => $e->getMessage(),
+                ]);
+
+                return redirect()
+                    ->route('orders.index')
+                    ->with(
+                        'error',
+                        'Pesanan berhasil dibuat, tetapi halaman pembayaran gagal dibuka. Silakan coba kembali.'
+                    );
+            }
+        }
+
+        // ==========================================
+        // PEMBAYARAN COD
+        // ==========================================
+
         return redirect()
             ->route('orders.index')
-            ->with('success', $successMessage);
+            ->with(
+                'success',
+                $order->payment_method === 'cod'
+                    ? 'Pengajuan COD berhasil dibuat. Menunggu persetujuan penjual.'
+                    : 'Pesanan berhasil dibuat.'
+            );
     }
 
     /**

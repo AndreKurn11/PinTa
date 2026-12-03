@@ -42,11 +42,13 @@ class DirectCheckoutController extends Controller
         StoreDirectCheckoutRequest $request,
         int $listing
     ) {
+        $validated = $request->validated();
+
         $order = DB::transaction(function () use (
             $request,
+            $validated,
             $listing
         ) {
-
             // Mengunci data pembeli.
             $user = User::whereKey($request->user()->id)
                 ->lockForUpdate()
@@ -61,7 +63,7 @@ class DirectCheckoutController extends Controller
             $this->checkProduct($user, $product);
 
             // Mencegah pesanan pembayaran ganda
-            // untuk produk yang sama oleh pembeli.
+            // untuk produk yang sama.
             $existingOrder = Order::where('listing_id', $product->id)
                 ->where('order_type', 'direct')
                 ->whereIn('status', [
@@ -75,9 +77,6 @@ class DirectCheckoutController extends Controller
                 ->first();
 
             if ($existingOrder) {
-
-                // Jika pesanan milik pembeli yang sama,
-                // jangan membuat pesanan baru.
                 if ((int) $existingOrder->buyer_id === (int) $user->id) {
                     return $existingOrder;
                 }
@@ -103,6 +102,11 @@ class DirectCheckoutController extends Controller
 
             $sellerNetAmount = $itemAmount;
 
+            $paymentMethod = $validated['payment_method'];
+
+            // Data khusus COD.
+            $isCod = $paymentMethod === 'cod';
+
             return Order::create([
                 'order_code' => 'PNT-' . Str::upper(
                     (string) Str::ulid()
@@ -122,25 +126,47 @@ class DirectCheckoutController extends Controller
                 'total_amount' => $totalAmount,
                 'seller_net_amount' => $sellerNetAmount,
 
-                // Pembayaran akan dihubungkan ke Midtrans
-                // pada Tahap 4.
-                'payment_method' => null,
+                // Metode pembayaran yang dipilih pembeli.
+                'payment_method' => $paymentMethod,
 
+                // Status umum pesanan.
                 'status' => 'awaiting_payment',
 
-                'recipient_name' => $request->recipient_name,
-                'recipient_phone' => $request->recipient_phone,
-                'delivery_address' => $request->delivery_address,
-                'notes' => $request->notes,
+                // Informasi penerima.
+                'recipient_name' => $validated['recipient_name'],
+                'recipient_phone' => $validated['recipient_phone'],
+
+                // Alamat hanya untuk transaksi transfer.
+                'delivery_address' => $isCod
+                    ? null
+                    : $validated['delivery_address'],
+
+                'notes' => $validated['notes'] ?? null,
+
+                // Informasi khusus COD.
+                'meeting_location' => $isCod
+                    ? $validated['meeting_location']
+                    : null,
+
+                'meeting_datetime' => $isCod
+                    ? $validated['meeting_datetime']
+                    : null,
+
+                // Pengajuan COD menunggu persetujuan penjual.
+                'cod_status' => $isCod
+                    ? 'pending_seller_approval'
+                    : null,
             ]);
         }, 3);
 
+        // Pesan disesuaikan dengan metode pembayaran.
+        $successMessage = $order->payment_method === 'cod'
+            ? 'Pengajuan COD berhasil dikirim. Menunggu persetujuan penjual.'
+            : 'Pesanan berhasil dibuat. Silakan lanjutkan pembayaran.';
+
         return redirect()
             ->route('orders.index')
-            ->with(
-                'success',
-                'Pesanan berhasil dibuat. Silakan lanjutkan pembayaran.'
-            );
+            ->with('success', $successMessage);
     }
 
     /**
@@ -150,7 +176,6 @@ class DirectCheckoutController extends Controller
         User $user,
         Listing $product
     ): void {
-
         abort_unless(
             $user->status === 'active'
                 && $user->hasRole('pembeli'),

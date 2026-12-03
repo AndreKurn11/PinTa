@@ -20,6 +20,15 @@ use App\Http\Controllers\Buyer\BarterCheckoutController;
 use App\Http\Controllers\Buyer\BarterOfferController;
 use App\Http\Controllers\Seller\SellerBarterController;
 use App\Http\Controllers\BarterHandoverController;
+<<<<<<< HEAD
+=======
+use App\Http\Controllers\Buyer\BidController;
+use App\Http\Controllers\Seller\SellerAuctionController;
+use App\Http\Controllers\Buyer\MyAuctionController;
+use App\Http\Controllers\Buyer\OrderController;
+use App\Http\Controllers\Seller\SellerDirectOrderController;
+
+>>>>>>> 06fa65f (Tahap 2 & 3 penyesuaian alur direct)
 
 // ==========================================
 // PUBLIC ROUTES
@@ -191,9 +200,13 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('listing')
         ->name('direct.checkout.create');
 <<<<<<< HEAD
+<<<<<<< HEAD
 >>>>>>> 862297c (halaman checkout untuk pembelian tipe direct)
 =======
         
+=======
+
+>>>>>>> 06fa65f (Tahap 2 & 3 penyesuaian alur direct)
     // Menyimpan pesanan Direct.
     Route::post('/checkout/direct/{listing}', [
         DirectCheckoutController::class,
@@ -249,6 +262,28 @@ Route::middleware(['auth', 'role:penjual'])
         // Dashboard Penjual
         Route::get('/dashboard', [SellerDashboardController::class, 'index'])
             ->name('dashboard');
+
+        // Daftar pengajuan COD.
+        Route::get('/direct-orders', [
+            SellerDirectOrderController::class,
+            'index'
+        ])->name('direct-orders.index');
+
+        // Menyetujui pengajuan COD.
+        Route::post('/direct-orders/{order}/approve', [
+            SellerDirectOrderController::class,
+            'approve'
+        ])
+            ->whereNumber('order')
+            ->name('direct-orders.approve');
+
+        // Menolak pengajuan COD.
+        Route::post('/direct-orders/{order}/reject', [
+            SellerDirectOrderController::class,
+            'reject'
+        ])
+            ->whereNumber('order')
+            ->name('direct-orders.reject');
 
         // Katalog Produk
         Route::get('/products', [SellerProductController::class, 'index'])

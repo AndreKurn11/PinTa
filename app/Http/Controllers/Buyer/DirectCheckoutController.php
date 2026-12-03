@@ -119,31 +119,23 @@ class DirectCheckoutController extends Controller
                 'order_type' => 'direct',
 
                 'item_amount' => $itemAmount,
-
                 'platform_fee_rate' => $feeRate,
                 'platform_fee_amount' => $feeAmount,
-
                 'total_amount' => $totalAmount,
                 'seller_net_amount' => $sellerNetAmount,
 
-                // Metode pembayaran yang dipilih pembeli.
                 'payment_method' => $paymentMethod,
-
-                // Status umum pesanan.
                 'status' => 'awaiting_payment',
 
-                // Informasi penerima.
                 'recipient_name' => $validated['recipient_name'],
                 'recipient_phone' => $validated['recipient_phone'],
 
-                // Alamat hanya untuk transaksi transfer.
+                // Alamat hanya digunakan untuk pembayaran online.
                 'delivery_address' => $isCod
                     ? null
                     : $validated['delivery_address'],
 
-                'notes' => $validated['notes'] ?? null,
-
-                // Informasi khusus COD.
+                // Lokasi dan jadwal hanya digunakan untuk COD.
                 'meeting_location' => $isCod
                     ? $validated['meeting_location']
                     : null,
@@ -152,10 +144,11 @@ class DirectCheckoutController extends Controller
                     ? $validated['meeting_datetime']
                     : null,
 
-                // Pengajuan COD menunggu persetujuan penjual.
                 'cod_status' => $isCod
                     ? 'pending_seller_approval'
                     : null,
+
+                'notes' => $validated['notes'] ?? null,
             ]);
         }, 3);
 

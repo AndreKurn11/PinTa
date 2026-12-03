@@ -993,5 +993,33 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+@if(!empty($snapToken))
+    <script
+        src="https://app.sandbox.midtrans.com/snap/snap.js"
+        data-client-key="{{ config('services.midtrans.client_key') }}">
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            window.snap.pay(@json($snapToken), {
+                onSuccess: function(result) {
+                    window.location.href = "{{ route('orders.index') }}";
+                },
+
+                onPending: function(result) {
+                    window.location.href = "{{ route('orders.index') }}";
+                },
+
+                onError: function(result) {
+                    alert('Pembayaran gagal diproses. Silakan coba kembali.');
+                },
+
+                onClose: function() {
+                    alert('Kamu menutup jendela pembayaran. Pesanan tetap tersimpan dan pembayaran dapat dilanjutkan kembali.');
+                }
+            });
+        });
+    </script>
+@endif
 </body>
 </html>

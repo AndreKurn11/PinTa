@@ -23,6 +23,7 @@ class Payment extends Model
         'expired_at',
     ];
 
+
     protected function casts(): array
     {
         return [
@@ -33,7 +34,6 @@ class Payment extends Model
         ];
     }
 
-    // Pembayaran ini milik pesanan tertentu
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

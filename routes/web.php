@@ -25,6 +25,7 @@ use App\Http\Controllers\Seller\SellerAuctionController;
 use App\Http\Controllers\Buyer\MyAuctionController;
 use App\Http\Controllers\Buyer\OrderController;
 use App\Http\Controllers\Seller\SellerDirectOrderController;
+use App\Http\Controllers\MidtransNotificationController;
 
 
 // ==========================================
@@ -38,6 +39,10 @@ Route::get('/products/{listing}', [ProductController::class, 'show'])
     ->whereNumber('listing')
     ->name('products.show');
 
+Route::post('/midtrans/notification', [
+    MidtransNotificationController::class,
+    'handle'
+])->name('midtrans.notification');
 
 // ==========================================
 // GUEST ROUTES

@@ -36,6 +36,10 @@
                       action="{{ route('auction.bids.store', $product->id) }}">
                     @csrf
 
+                    <input type="hidden"
+                        name="from"
+                        value="{{ request()->query('from') === 'my-auctions' || old('from') === 'my-auctions' ? 'my-auctions' : '' }}">
+
                     <label for="bid-preview">
                         Nominal Tawaran Anda (Rp)
                     </label>

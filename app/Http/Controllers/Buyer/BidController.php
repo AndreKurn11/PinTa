@@ -18,7 +18,11 @@ class BidController extends Controller
             $request->userAgent()
         );
 
-        return redirect()->route('products.show', $listing)->with(
+        $destination = $request->input('from') === 'my-auctions'
+            ? redirect()->route('auction.mine.show', $result['bid']->auction_id)
+            : redirect()->route('auction.mine.index');
+
+        return $destination->with(
             'auction_success',
             $result['extended']
                 ? 'Penawaran berhasil. Waktu lelang diperpanjang 5 menit.'

@@ -3,6 +3,27 @@
         const clock = document.getElementById('auction-clock');
         const form = document.getElementById('auction-bid-form');
         if (form) {
+            const field = document.getElementById('bid-preview');
+            const error = document.getElementById('auction-bid-error');
+            function showInvalid() {
+                if (!field || !error) return;
+                if (field.validity.valid) {
+                    error.hidden = true;
+                    field.removeAttribute('aria-invalid');
+                    return;
+                }
+                const minimum = Number(field.min)
+                    .toLocaleString('id-ID');
+                error.textContent = field.validity.rangeUnderflow
+                    ? 'Masukkan nominal minimal Rp' + minimum + '.'
+                    : 'Masukkan nominal rupiah bulat yang valid dalam batas sistem.';
+                error.hidden = false;
+                field.setAttribute('aria-invalid', 'true');
+            }
+            if (field && error) {
+                field.addEventListener('invalid', showInvalid);
+                field.addEventListener('input', showInvalid);
+            }
             form.addEventListener('submit', function (event) {
                 const button = document.getElementById('auction-bid-button');
                 if (button && button.disabled) { event.preventDefault(); return; }

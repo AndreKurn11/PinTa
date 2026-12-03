@@ -246,7 +246,7 @@
 
                 {{-- DESKRIPSI DAN SPESIFIKASI --}}
                 <section class="detail-card spec-card">
-                    <h2>{{ $isBarter ? 'Detail Barang yang Ditawarkan' : 'Deskripsi & Spesifikasi' }}</h2>
+                    <h2>{{ $isBarter ? 'Detail Barang yang Ditawarkan': ($isAuction ? 'Spesifikasi Produk' : 'Deskripsi & Spesifikasi') }}</h2>
                     <div class="spec-table">
                         <div class="spec-row"><span>Kondisi Barang</span><strong>{{ $condition }}</strong></div>
                         <div class="spec-row"><span>Kategori</span><strong>{{ $product->category?->name ?? 'Belum tersedia' }}</strong></div>
@@ -294,7 +294,15 @@
                         @endif
                     </div>
                     <h1 class="detail-title">{{ $product->title }}</h1>
-                    <p class="detail-location"><span class="material-symbols-outlined">location_on</span>{{ $product->location }}</p>
+                    <p class="detail-location">
+                        <span class="material-symbols-outlined">
+                            location_on
+                        </span>
+                        {{ $product->location }}
+                        @if ($isAuction)
+                            · {{ $product->seller?->name ?? 'Penjual tidak tersedia' }}
+                        @endif
+                    </p>
 
                     @if ($isAuction)
 
@@ -363,7 +371,7 @@
                                 </span>
 
                                 {{ $auctionStatus === 'running'
-                                    ? 'Pasang Penawaran'
+                                    ? 'Kirim Penawaran'
                                     : 'Lelang Tidak Tersedia' }}
                             </button>
 

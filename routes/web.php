@@ -72,6 +72,13 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
     Route::get('/orders', [OrderController::class, 'index'])
         ->name('orders.index');
 
+    Route::post('/orders/{order}/cod/confirm-received', [
+        OrderController::class,
+        'confirmCodReceived'
+    ])
+        ->whereNumber('order')
+        ->name('orders.cod.confirm-received');
+
     // Pendaftaran menjadi penjual
     Route::get('/seller/register', [SellerRegistrationController::class, 'create'])
         ->name('seller.register');
@@ -268,6 +275,13 @@ Route::middleware(['auth', 'role:penjual'])
         ])
             ->whereNumber('order')
             ->name('direct-orders.reject');
+
+        Route::post('/direct-orders/{order}/confirm-payment-received', [
+            SellerDirectOrderController::class,
+            'confirmCodPaymentReceived'
+        ])
+            ->whereNumber('order')
+            ->name('direct-orders.confirm-payment-received');
 
         // Katalog Produk
         Route::get('/products', [SellerProductController::class, 'index'])

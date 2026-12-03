@@ -126,7 +126,7 @@
     }
 
     .cod-action-form {
-        margin: 0;
+        margin-top: 12px;
     }
 
     .cod-btn {
@@ -141,6 +141,10 @@
     .cod-btn-approve {
         color: white;
         background: var(--green);
+    }
+
+    .cod-btn-approve:hover {
+        opacity: .9;
     }
 
     .cod-btn-reject {
@@ -356,18 +360,73 @@
 
                   </div>
 
-              @elseif($order->cod_status === 'approved')
+                    @elseif($order->cod_status === 'approved')
 
-                  <div class="cod-decision-info">
-                      <strong style="color:var(--green);">
-                          ✓ Pengajuan telah disetujui
-                      </strong>
+                        <div class="cod-decision-info">
 
-                      <p>
-                          Disetujui pada:
-                          {{ $order->cod_approved_at?->format('d M Y, H:i') ?? '-' }}
-                      </p>
-                  </div>
+                            <strong>Riwayat Transaksi COD</strong>
+
+                            <p>
+                                Pengajuan disetujui:
+                                {{ $order->cod_approved_at?->format('d M Y, H:i') ?? '-' }}
+                            </p>
+
+                            @if ($order->cod_buyer_confirmed_at)
+
+                                <p>
+                                    Pembeli mengonfirmasi:
+                                    {{ $order->cod_buyer_confirmed_at->format('d M Y, H:i') }}
+                                </p>
+
+                            @else
+
+                                <p>
+                                    Menunggu pembeli mengonfirmasi penerimaan barang.
+                                </p>
+
+                            @endif
+
+                            @if ($order->cod_seller_confirmed_at)
+
+                                <p>
+                                    Penjual mengonfirmasi uang diterima:
+                                    {{ $order->cod_seller_confirmed_at->format('d M Y, H:i') }}
+                                </p>
+
+                                <p style="color:var(--green);font-weight:800;">
+                                    ✓ Transaksi telah selesai.
+                                </p>
+
+                            @elseif ($order->cod_buyer_confirmed_at)
+
+                                <p>
+                                    <strong>Pembeli sudah mengonfirmasi.</strong>
+                                    Pastikan uang tunai benar-benar sudah diterima sebelum menyelesaikan transaksi.
+                                </p>
+
+                                <form
+                                    action="{{ route('seller.direct-orders.confirm-payment-received', $order->id) }}"
+                                    method="POST"
+                                    class="cod-action-form"
+                                    onsubmit="return confirm('Pastikan uang tunai sudah diterima. Selesaikan transaksi?')"
+                                >
+                                    @csrf
+
+                                    <button type="submit" class="cod-btn cod-btn-approve">
+                                        ✓ Konfirmasi Uang Diterima
+                                    </button>
+                                </form>
+
+                            @else
+
+                                <p>
+                                    Menunggu konfirmasi penerimaan barang dan pembayaran dari pembeli.
+                                </p>
+
+                            @endif
+
+                        </div>
+
 
               @elseif($order->cod_status === 'rejected')
 

@@ -146,4 +146,67 @@ class SellerDirectOrderController extends Controller
             ->route('seller.direct-orders.index')
             ->with('success', 'Pengajuan COD berhasil ditolak.');
     }
+
+    public function confirmCodPaymentReceived(Request $request, int $order)
+    {
+        abort_unless(
+            $request->user()->status === 'active'
+                && $request->user()->hasRole('penjual'),
+            403,
+            'Akun tidak memiliki akses.'
+        );
+
+        DB::transaction(function () use ($request, $order) {
+
+            $codOrder = Order::whereKey($order)
+                ->where('seller_id', $request->user()->id)
+                ->where('order_type', 'direct')
+                ->where('payment_method', 'cod')
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Pastikan pengajuan COD sudah disetujui.
+            abort_unless(
+                $codOrder->cod_status === 'approved',
+                409,
+                'Pesanan COD ini belum disetujui.'
+            );
+
+            // Pembeli harus sudah melakukan konfirmasi terlebih dahulu.
+            abort_unless(
+                $codOrder->cod_buyer_confirmed_at !== null,
+                409,
+                'Pembeli belum mengonfirmasi penerimaan barang.'
+            );
+
+            // Cegah konfirmasi penjual dilakukan berulang.
+            abort_unless(
+                $codOrder->cod_seller_confirmed_at === null,
+                409,
+                'Kamu sudah mengonfirmasi penerimaan uang.'
+            );
+
+            $codOrder->cod_seller_confirmed_at = now();
+
+            // Kedua pihak sudah mengonfirmasi.
+            $codOrder->status = 'completed';
+            $codOrder->completed_at = now();
+
+            $codOrder->save();
+
+            $listing = $codOrder->listing()->lockForUpdate()->first();
+
+            if ($listing) {
+                $listing->status = 'sold';
+                $listing->save();
+            }
+        }, 3);
+
+        return redirect()
+            ->route('seller.direct-orders.index')
+            ->with(
+                'success',
+                'Konfirmasi penerimaan uang berhasil. Transaksi COD telah selesai.'
+            );
+    }
 }

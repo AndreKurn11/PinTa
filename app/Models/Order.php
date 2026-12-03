@@ -52,14 +52,13 @@ class Order extends Model
             'seller_net_amount' => 'decimal:2',
 
             'completed_at' => 'datetime',
-
-            // Cast tanggal COD
             'meeting_datetime' => 'datetime',
             'cod_approved_at' => 'datetime',
             'cod_buyer_confirmed_at' => 'datetime',
             'cod_seller_confirmed_at' => 'datetime',
         ];
     }
+
 
     public function listing(): BelongsTo
     {

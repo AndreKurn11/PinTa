@@ -129,24 +129,72 @@
         .section-heading h2 { font: 800 19px 'Plus Jakarta Sans'; letter-spacing: -.4px; }
         .section-heading p { margin-top: 4px; color: var(--muted); font-size: 12px; }
         .text-link { color: var(--primary); font-size: 12px; font-weight: 700; }
-        .category-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 11px; }
-        .category { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 14px 12px; border: 1px solid var(--line); border-radius: 14px; background: white; box-shadow: 0 4px 16px #30251c08; transition: .2s; }
-        .category:hover { transform: translateY(-2px); border-color: #d7b9a9; }
-        .category-icon { width: 42px; height: 42px; display: grid; place-items: center; flex-shrink: 0; border-radius: 12px; color: var(--primary); background: var(--primary-soft); }
-        .category strong { display: block; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-        .category small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
-        .catalog-layout { display: grid; grid-template-columns: 245px minmax(0,1fr); gap: 20px; align-items: start; }
-        .filter-card, .product-card { border: 1px solid var(--line); border-radius: 16px; background: white; box-shadow: var(--shadow); }
-        .filter-card { padding: 17px; }
-        .filter-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .category {
+            display: flex; align-items: center; gap: 10px; min-width: 0;
+            min-height: 76px; padding: 12px;
+            border: 1px solid var(--line); border-radius: 15px;
+            background: white; box-shadow: 0 4px 16px #30251c08;
+            transition: .2s ease;
+        }
+        .category:hover {
+            transform: translateY(-3px); border-color: #d7b9a9;
+            box-shadow: 0 8px 20px #30251c10;
+        }
+        .category-icon {
+            width: 40px; height: 40px; display: grid; place-items: center;
+            flex-shrink: 0; border-radius: 12px;
+            color: var(--primary); background: var(--primary-soft);
+        }
+        .category strong { display: block; font-size: 12px; line-height: 1.4; }
+        .category small {
+            display: block; margin-top: 4px; color: var(--muted);
+            font-size: 10px; line-height: 1.4;
+        }
+        .catalog-layout {
+            display: grid; grid-template-columns: 235px minmax(0,1fr);
+            gap: 22px; align-items: start;
+        }
+        .filter-card, .product-card {
+            border: 1px solid var(--line); border-radius: 16px;
+            background: white; box-shadow: var(--shadow);
+        }
+        .filter-card { padding: 18px; }
+        .filter-head {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; padding-bottom: 14px;
+            border-bottom: 1px solid var(--line);
+        }
         .filter-head h3 { font: 700 14px 'Plus Jakarta Sans'; }
-        .reset { border: 0; background: none; color: var(--primary); font-size: 11px; font-weight: 700; cursor: pointer; }
-        .filter-group { padding-top: 15px; }
-        .filter-label { display: block; margin-bottom: 9px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
-        .filter-option { display: flex; align-items: center; gap: 8px; padding: 7px 2px; color: #5f5852; font-size: 12px; }
-        .filter-option input { accent-color: var(--primary); }
-        .filter-option span:last-child { margin-left: auto; color: #9a928b; font-size: 10px; }
-        .tip-card { margin-top: 12px; padding: 15px; border-radius: 14px; background: #f5e9e2; color: #704630; }
+        .reset {
+            border: 0; background: none; color: var(--primary);
+            font-size: 11px; font-weight: 700; cursor: pointer;
+        }
+        .filter-group { display: block; padding-top: 17px; }
+        .filter-label {
+            display: block; margin-bottom: 10px; color: var(--muted);
+            font-size: 10px; font-weight: 700; letter-spacing: .7px;
+            text-transform: uppercase;
+        }
+        .filter-option {
+            display: flex; align-items: center; gap: 9px;
+            padding: 7px 2px; color: #5f5852; font-size: 12px;
+            line-height: 1.4; cursor: pointer;
+        }
+        .filter-option input {
+            width: 15px; height: 15px; flex-shrink: 0;
+            margin: 0; accent-color: var(--primary);
+        }
+        .filter-divider { height: 1px; margin-top: 15px; background: var(--line); }
+        .filter-submit { width: 100%; margin-top: 18px; }
+        .tip-card {
+            margin-top: 14px; padding: 13px; border-radius: 12px;
+            background: #f5e9e2; color: #704630;
+        }
         .tip-card strong { font-size: 12px; }
         .tip-card p { margin-top: 6px; font-size: 11px; line-height: 1.6; }
         .listing-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 14px; }
@@ -215,7 +263,7 @@
         footer small { display: block; margin-top: 18px; color: #a99e95; font-size: 10px; }
         @media(max-width: 1050px) {
             .location-pill { display: none; }
-            .category-grid { grid-template-columns: repeat(3,1fr); }
+            .category-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
             .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
         }
         @media(max-width: 760px) {
@@ -503,18 +551,85 @@
             </div>
         </section>
 
+        
         {{-- KATEGORI PILIHAN --}}
         <section class="section">
             <div class="section-heading">
-                <div><h2>Kategori Pilihan Mahasiswa</h2><p>Temukan barang yang kamu butuhkan lebih cepat.</p></div>
+                <div>
+                    <h2>Kategori Pilihan Mahasiswa</h2>
+                    <p>Temukan barang yang kamu butuhkan lebih cepat.</p>
+                </div>
                 <a href="#produk" class="text-link">Lihat katalog →</a>
             </div>
+
             <div class="category-grid">
-                <a href="#produk" class="category"><div class="category-icon"><span class="material-symbols-outlined">menu_book</span></div><div><strong>Buku Kuliah</strong><small>Diktat, modul, jurnal</small></div></a>
-                <a href="#produk" class="category"><div class="category-icon"><span class="material-symbols-outlined">laptop_mac</span></div><div><strong>Elektronik</strong><small>Laptop, tablet, kalkulator</small></div></a>
-                <a href="#produk" class="category"><div class="category-icon"><span class="material-symbols-outlined">checkroom</span></div><div><strong>Pakaian</strong><small>Kemeja, jaket, lainnya</small></div></a>
-                <a href="#produk" class="category"><div class="category-icon"><span class="material-symbols-outlined">steps</span></div><div><strong>Sepatu</strong><small>Sneakers, sepatu formal</small></div></a>
-                <a href="#produk" class="category"><div class="category-icon"><span class="material-symbols-outlined">chair</span></div><div><strong>Furnitur Kos</strong><small>Meja, rak, perlengkapan</small></div></a>
+
+                <a href="{{ route('dashboard', ['category' => 'buku']) }}#produk"
+                class="category">
+                    <div class="category-icon">
+                        <span class="material-symbols-outlined">menu_book</span>
+                    </div>
+                    <div>
+                        <strong>Buku</strong>
+                        <small>Diktat, modul, jurnal</small>
+                    </div>
+                </a>
+
+                <a href="{{ route('dashboard', ['category' => 'elektronik']) }}#produk"
+                class="category">
+                    <div class="category-icon">
+                        <span class="material-symbols-outlined">laptop_mac</span>
+                    </div>
+                    <div>
+                        <strong>Elektronik</strong>
+                        <small>Laptop, tablet, kalkulator</small>
+                    </div>
+                </a>
+
+                <a href="{{ route('dashboard', ['category' => 'pakaian']) }}#produk"
+                class="category">
+                    <div class="category-icon">
+                        <span class="material-symbols-outlined">checkroom</span>
+                    </div>
+                    <div>
+                        <strong>Pakaian</strong>
+                        <small>Kemeja, jaket, lainnya</small>
+                    </div>
+                </a>
+
+                <a href="{{ route('dashboard', ['category' => 'sepatu']) }}#produk"
+                class="category">
+                    <div class="category-icon">
+                        <span class="material-symbols-outlined">steps</span>
+                    </div>
+                    <div>
+                        <strong>Sepatu</strong>
+                        <small>Sneakers, sepatu formal</small>
+                    </div>
+                </a>
+
+                <a href="{{ route('dashboard', ['category' => 'furnitur-kos']) }}#produk"
+                class="category">
+                    <div class="category-icon">
+                        <span class="material-symbols-outlined">chair</span>
+                    </div>
+                    <div>
+                        <strong>Furnitur Kos</strong>
+                        <small>Meja, rak, perlengkapan</small>
+                    </div>
+                </a>
+
+                <a href="{{ route('dashboard', ['category' => 'lainnya']) }}#produk"
+                class="category">
+                    <div class="category-icon">
+                        <span class="material-symbols-outlined">category</span>
+                    </div>
+                    <div>
+                        <strong>Lainnya</strong>
+                        <small>Berbagai kebutuhan lainnya</small>
+                    </div>
+                </a>
+
             </div>
         </section>
 
@@ -532,29 +647,59 @@
                                 <a href="{{ route('dashboard') }}" class="reset">Reset</a>
                             </div>
 
+                            @php
+                                $selectedCategories = (array) request('category', []);
+                                $selectedSaleModes = (array) request('sale_mode', []);
+                            @endphp
+
+                            {{-- FILTER KATEGORI --}}
+                            <div class="filter-group">
+                                <span class="filter-label">Kategori Produk</span>
+
+                                @foreach ([
+                                    'buku' => 'Buku',
+                                    'elektronik' => 'Elektronik',
+                                    'pakaian' => 'Pakaian',
+                                    'sepatu' => 'Sepatu',
+                                    'furnitur-kos' => 'Furnitur Kos',
+                                    'lainnya' => 'Lainnya',
+                                ] as $slug => $label)
+                                    <label class="filter-option">
+                                        <input
+                                            type="checkbox"
+                                            name="category[]"
+                                            value="{{ $slug }}"
+                                            @checked(in_array($slug, $selectedCategories))
+                                        >
+                                        <span>{{ $label }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+
+                            <div class="filter-divider"></div>
+
+                            {{-- FILTER MODE TRANSAKSI --}}
                             <div class="filter-group">
                                 <span class="filter-label">Mode Transaksi</span>
 
-                                <label class="filter-option">
-                                    <input type="checkbox" name="sale_mode[]" value="direct"
-                                        @checked(in_array('direct', (array) request('sale_mode', [])))>
-                                    Jual Beli
-                                </label>
-
-                                <label class="filter-option">
-                                    <input type="checkbox" name="sale_mode[]" value="barter"
-                                        @checked(in_array('barter', (array) request('sale_mode', [])))>
-                                    Barter
-                                </label>
-
-                                <label class="filter-option">
-                                    <input type="checkbox" name="sale_mode[]" value="auction"
-                                        @checked(in_array('auction', (array) request('sale_mode', [])))>
-                                    Lelang
-                                </label>
+                                @foreach ([
+                                    'direct' => 'Jual Beli',
+                                    'barter' => 'Barter',
+                                    'auction' => 'Lelang',
+                                ] as $mode => $label)
+                                    <label class="filter-option">
+                                        <input
+                                            type="checkbox"
+                                            name="sale_mode[]"
+                                            value="{{ $mode }}"
+                                            @checked(in_array($mode, $selectedSaleModes))
+                                        >
+                                        <span>{{ $label }}</span>
+                                    </label>
+                                @endforeach
                             </div>
 
-                            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:15px;">
+                            <button type="submit" class="btn btn-primary filter-submit">
                                 Terapkan Filter
                             </button>
 

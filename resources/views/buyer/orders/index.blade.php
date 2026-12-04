@@ -591,6 +591,41 @@
             font-weight: 600;
         }
 
+
+        .order-card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .order-detail-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 39px;
+            padding: 0 15px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: #fff;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .order-detail-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        @media(max-width: 700px) {
+            .order-card-actions { justify-content: stretch; }
+            .order-detail-btn { width: 100%; }
+        }
+
         /* Pagination */
         .pagination {
             margin-top: 25px;
@@ -1059,6 +1094,13 @@
                                 </a>
                             </div>
                         @endif
+
+                        <div class="order-card-actions">
+                            <a href="{{ route('orders.show', $order->id) }}" class="order-detail-btn">
+                                <span class="material-symbols-outlined">receipt_long</span>
+                                Lihat Detail Pesanan
+                            </a>
+                        </div>
                     </div>
 
                 </article>

@@ -17,6 +17,7 @@ use App\Http\Controllers\Seller\SellerProductController;
 
 use App\Http\Controllers\Buyer\ProductController;
 use App\Http\Controllers\Buyer\DirectCheckoutController;
+use App\Http\Controllers\Buyer\DirectPaymentController;
 
 use App\Http\Controllers\Buyer\BarterCheckoutController;
 use App\Http\Controllers\Buyer\BarterOfferController;
@@ -83,6 +84,14 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
 
     Route::get('/orders', [OrderController::class, 'index'])
         ->name('orders.index');
+
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->whereNumber('order')
+        ->name('orders.show');
+
+    Route::post('/orders/{order}/direct/payment', [DirectPaymentController::class, 'pay'])
+        ->whereNumber('order')
+        ->name('orders.direct.payment');
 
     Route::post('/orders/{order}/cod/confirm-received', [
         OrderController::class,

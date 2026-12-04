@@ -9,6 +9,8 @@ use App\Http\Controllers\SellerRegistrationController;
 
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\SellerApprovalController;
+use App\Http\Controllers\Admin\AuctionSimulationController;
+
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Seller\SellerDashboardController;
 use App\Http\Controllers\Seller\SellerProductController;
@@ -20,11 +22,14 @@ use App\Http\Controllers\Buyer\BarterCheckoutController;
 use App\Http\Controllers\Buyer\BarterOfferController;
 use App\Http\Controllers\Seller\SellerBarterController;
 use App\Http\Controllers\BarterHandoverController;
+
 use App\Http\Controllers\Buyer\BidController;
 use App\Http\Controllers\Seller\SellerAuctionController;
 use App\Http\Controllers\Buyer\MyAuctionController;
+
 use App\Http\Controllers\Buyer\OrderController;
 use App\Http\Controllers\Seller\SellerDirectOrderController;
+
 use App\Http\Controllers\MidtransNotificationController;
 
 
@@ -43,6 +48,7 @@ Route::post('/midtrans/notification', [
     MidtransNotificationController::class,
     'handle'
 ])->name('midtrans.notification');
+
 
 // ==========================================
 // GUEST ROUTES
@@ -84,14 +90,24 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('order')
         ->name('orders.cod.confirm-received');
 
+
     // Pendaftaran menjadi penjual
-    Route::get('/seller/register', [SellerRegistrationController::class, 'create'])
-        ->name('seller.register');
 
-    Route::post('/seller/register', [SellerRegistrationController::class, 'store'])
-        ->name('seller.register.store');
+    Route::get('/seller/register', [
+        SellerRegistrationController::class,
+        'create'
+    ])->name('seller.register');
 
-    // Menampilkan halaman checkout barter
+    Route::post('/seller/register', [
+        SellerRegistrationController::class,
+        'store'
+    ])->name('seller.register.store');
+
+
+    // ==========================================
+    // BARTER CHECKOUT ROUTES
+    // ==========================================
+
     Route::get('/barter/checkout/{listing}', [
         BarterCheckoutController::class,
         'create'
@@ -99,7 +115,6 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('listing')
         ->name('barter.checkout.create');
 
-    // Menyimpan checkout barter
     Route::post('/barter/checkout/{listing}', [
         BarterCheckoutController::class,
         'store'
@@ -107,7 +122,6 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('listing')
         ->name('barter.checkout.store');
 
-    // Menampilkan hasil checkout
     Route::get('/barter/checkout/drafts/{draft}', [
         BarterCheckoutController::class,
         'ready'
@@ -115,17 +129,16 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('draft')
         ->name('barter.checkout.ready');
 
+
     // ==========================================
     // BARTER OFFER ROUTES
     // ==========================================
 
-    // Daftar penawaran barter milik pembeli.
     Route::get('/barter/offers', [
         BarterOfferController::class,
         'index'
     ])->name('barter.offers.index');
 
-    // Menampilkan form pengajuan barter.
     Route::get('/barter/checkout/drafts/{draft}/offer', [
         BarterOfferController::class,
         'create'
@@ -133,7 +146,6 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('draft')
         ->name('barter.offers.create');
 
-    // Menyimpan pengajuan barter.
     Route::post('/barter/checkout/drafts/{draft}/offer', [
         BarterOfferController::class,
         'store'
@@ -141,7 +153,6 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('draft')
         ->name('barter.offers.store');
 
-    // Menampilkan detail penawaran.
     Route::get('/barter/offers/{offer}', [
         BarterOfferController::class,
         'show'
@@ -149,7 +160,6 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('offer')
         ->name('barter.offers.show');
 
-    // Menampilkan foto barang tawaran.
     Route::get('/barter/offers/{offer}/items/{item}/photo', [
         BarterOfferController::class,
         'photo'
@@ -175,28 +185,23 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
     // MY AUCTION ROUTES
     // ==========================================
 
-    // Daftar lelang yang diikuti pembeli.
     Route::get('/my-auctions', [
         MyAuctionController::class,
         'index'
     ])->name('auction.mine.index');
 
-    // Detail lelang dan riwayat penawaran pribadi.
     Route::get('/my-auctions/{auction}', [
         MyAuctionController::class,
         'show'
     ])
         ->whereNumber('auction')
-        ->name('auction.mine.show')
-        ->whereNumber('offer')
-        ->whereNumber('item')
-        ->name('barter.offers.photo');
+        ->name('auction.mine.show');
+
 
     // ==========================================
     // DIRECT CHECKOUT ROUTES
     // ==========================================
 
-    // Menampilkan halaman checkout produk Direct.
     Route::get('/checkout/direct/{listing}', [
         DirectCheckoutController::class,
         'create'
@@ -204,7 +209,6 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('listing')
         ->name('direct.checkout.create');
 
-    // Menyimpan pesanan Direct.
     Route::post('/checkout/direct/{listing}', [
         DirectCheckoutController::class,
         'store'
@@ -212,7 +216,6 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('listing')
         ->name('direct.checkout.store');
 });
-
 
 
 // ==========================================
@@ -225,24 +228,44 @@ Route::middleware(['auth', 'role:admin'])
     ->group(function () {
 
         // Dashboard Admin
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
-            ->name('dashboard');
+
+        Route::get('/dashboard', [
+            AdminDashboardController::class,
+            'index'
+        ])->name('dashboard');
+
+
+        // SIMULASI PENUTUPAN LELANG
+
+        Route::post('/auctions/{auction}/simulate-close', [
+            AuctionSimulationController::class,
+            'forceClose'
+        ])
+            ->whereNumber('auction')
+            ->name('auctions.simulate-close');
+
 
         // Daftar pendaftaran penjual
-        Route::get('/seller-registrations', [SellerApprovalController::class, 'index'])
-            ->name('seller-registrations.index');
 
-        // Detail pendaftaran
-        Route::get('/seller-registrations/{id}', [SellerApprovalController::class, 'show'])
-            ->name('seller-registrations.show');
+        Route::get('/seller-registrations', [
+            SellerApprovalController::class,
+            'index'
+        ])->name('seller-registrations.index');
 
-        // Menyetujui pendaftaran
-        Route::post('/seller-registrations/{id}/approve', [SellerApprovalController::class, 'approve'])
-            ->name('seller-registrations.approve');
+        Route::get('/seller-registrations/{id}', [
+            SellerApprovalController::class,
+            'show'
+        ])->name('seller-registrations.show');
 
-        // Menolak pendaftaran
-        Route::post('/seller-registrations/{id}/reject', [SellerApprovalController::class, 'reject'])
-            ->name('seller-registrations.reject');
+        Route::post('/seller-registrations/{id}/approve', [
+            SellerApprovalController::class,
+            'approve'
+        ])->name('seller-registrations.approve');
+
+        Route::post('/seller-registrations/{id}/reject', [
+            SellerApprovalController::class,
+            'reject'
+        ])->name('seller-registrations.reject');
     });
 
 
@@ -256,16 +279,22 @@ Route::middleware(['auth', 'role:penjual'])
     ->group(function () {
 
         // Dashboard Penjual
-        Route::get('/dashboard', [SellerDashboardController::class, 'index'])
-            ->name('dashboard');
 
-        // Daftar pengajuan COD.
+        Route::get('/dashboard', [
+            SellerDashboardController::class,
+            'index'
+        ])->name('dashboard');
+
+
+        // ==========================================
+        // SELLER DIRECT ORDER ROUTES
+        // ==========================================
+
         Route::get('/direct-orders', [
             SellerDirectOrderController::class,
             'index'
         ])->name('direct-orders.index');
 
-        // Menyetujui pengajuan COD.
         Route::post('/direct-orders/{order}/approve', [
             SellerDirectOrderController::class,
             'approve'
@@ -273,7 +302,6 @@ Route::middleware(['auth', 'role:penjual'])
             ->whereNumber('order')
             ->name('direct-orders.approve');
 
-        // Menolak pengajuan COD.
         Route::post('/direct-orders/{order}/reject', [
             SellerDirectOrderController::class,
             'reject'
@@ -288,29 +316,40 @@ Route::middleware(['auth', 'role:penjual'])
             ->whereNumber('order')
             ->name('direct-orders.confirm-payment-received');
 
-        // Katalog Produk
-        Route::get('/products', [SellerProductController::class, 'index'])
-            ->name('products.index');
 
-        // Form tambah produk
-        Route::get('/products/create', [SellerProductController::class, 'create'])
-            ->name('products.create');
+        // ==========================================
+        // SELLER PRODUCT ROUTES
+        // ==========================================
 
-        // Simpan produk
-        Route::post('/products', [SellerProductController::class, 'store'])
-            ->name('products.store');
+        Route::get('/products', [
+            SellerProductController::class,
+            'index'
+        ])->name('products.index');
 
-        // Form edit produk
-        Route::get('/products/{listing}/edit', [SellerProductController::class, 'edit'])
+        Route::get('/products/create', [
+            SellerProductController::class,
+            'create'
+        ])->name('products.create');
+
+        Route::post('/products', [
+            SellerProductController::class,
+            'store'
+        ])->name('products.store');
+
+        Route::get('/products/{listing}/edit', [
+            SellerProductController::class,
+            'edit'
+        ])
             ->whereNumber('listing')
             ->name('products.edit');
 
-        // Update produk
-        Route::put('/products/{listing}', [SellerProductController::class, 'update'])
+        Route::put('/products/{listing}', [
+            SellerProductController::class,
+            'update'
+        ])
             ->whereNumber('listing')
             ->name('products.update');
 
-        // Hapus produk
         Route::delete('/products/{listing}', [
             SellerProductController::class,
             'destroy'
@@ -318,17 +357,16 @@ Route::middleware(['auth', 'role:penjual'])
             ->whereNumber('listing')
             ->name('products.destroy');
 
+
         // ==========================================
         // SELLER BARTER ROUTES
         // ==========================================
 
-        // Daftar pengajuan barter.
         Route::get('/barter', [
             SellerBarterController::class,
             'index'
         ])->name('barter.index');
 
-        // Detail pengajuan barter.
         Route::get('/barter/{offer}', [
             SellerBarterController::class,
             'show'
@@ -336,7 +374,6 @@ Route::middleware(['auth', 'role:penjual'])
             ->whereNumber('offer')
             ->name('barter.show');
 
-        // Menerima penawaran barter.
         Route::post('/barter/{offer}/accept', [
             SellerBarterController::class,
             'accept'
@@ -344,7 +381,6 @@ Route::middleware(['auth', 'role:penjual'])
             ->whereNumber('offer')
             ->name('barter.accept');
 
-        // Menolak penawaran barter.
         Route::post('/barter/{offer}/reject', [
             SellerBarterController::class,
             'reject'
@@ -352,7 +388,6 @@ Route::middleware(['auth', 'role:penjual'])
             ->whereNumber('offer')
             ->name('barter.reject');
 
-        // Menampilkan foto barang penawaran.
         Route::get('/barter/{offer}/items/{item}/photo', [
             SellerBarterController::class,
             'photo'
@@ -361,17 +396,16 @@ Route::middleware(['auth', 'role:penjual'])
             ->whereNumber('item')
             ->name('barter.photo');
 
+
         // ==========================================
         // SELLER AUCTION ROUTES
         // ==========================================
 
-        // Daftar lelang milik penjual.
         Route::get('/auctions', [
             SellerAuctionController::class,
             'index'
         ])->name('auctions.index');
 
-        // Detail dan riwayat penawaran lelang.
         Route::get('/auctions/{auction}', [
             SellerAuctionController::class,
             'show'
@@ -421,18 +455,25 @@ Route::middleware('auth')->group(function () {
 // AUTHENTICATED ROUTES
 // ==========================================
 
-// AUTHENTICATED ROUTES
-
 Route::middleware('auth')->group(function () {
 
     // Pengaturan akun
-    Route::get('/account', [AccountController::class, 'edit'])
-        ->name('account.edit');
 
-    Route::put('/account', [AccountController::class, 'update'])
-        ->name('account.update');
+    Route::get('/account', [
+        AccountController::class,
+        'edit'
+    ])->name('account.edit');
+
+    Route::put('/account', [
+        AccountController::class,
+        'update'
+    ])->name('account.update');
+
 
     // Logout
-    Route::post('/logout', [LoginController::class, 'destroy'])
-        ->name('logout');
+
+    Route::post('/logout', [
+        LoginController::class,
+        'destroy'
+    ])->name('logout');
 });

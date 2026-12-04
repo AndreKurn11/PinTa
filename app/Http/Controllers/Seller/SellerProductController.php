@@ -31,6 +31,7 @@ class SellerProductController extends Controller
                 'category',
                 'images',
                 'primaryImage',
+                'auction',
             ])
             ->latest()
             ->paginate(10);
@@ -211,6 +212,13 @@ class SellerProductController extends Controller
 
             throw $e;
         }
+        if ($validated['sale_mode'] === 'auction') {
+
+            return redirect()
+                ->route('seller.auctions.index')
+                ->with('success', 'Produk lelang berhasil diposting!');
+
+        }
 
         return redirect()
             ->route('seller.products.index')
@@ -228,6 +236,13 @@ class SellerProductController extends Controller
             $listing->seller_id === Auth::id(),
             403,
             'Kamu tidak memiliki akses untuk mengedit produk ini.'
+        );
+
+        abort_if(
+            $listing->sale_mode === 'auction'
+                || $listing->auction()->exists(),
+            403,
+            'Produk lelang tidak dapat diedit melalui Kelola Produk.'
         );
 
         $store = Auth::user()->store;
@@ -258,6 +273,12 @@ class SellerProductController extends Controller
             $listing->seller_id === Auth::id(),
             403,
             'Kamu tidak memiliki akses untuk mengubah produk ini.'
+        );
+        abort_if(
+            $listing->sale_mode === 'auction'
+                || $listing->auction()->exists(),
+            403,
+            'Produk lelang tidak dapat diedit melalui Kelola Produk.'
         );
 
         $validated = $request->validate([
@@ -290,7 +311,7 @@ class SellerProductController extends Controller
 
             'sale_mode' => [
                 'required',
-                'in:direct,auction,barter',
+                'in:direct,barter',
             ],
 
             'price' => [
@@ -359,6 +380,21 @@ class SellerProductController extends Controller
                 $newImages,
                 &$storedPaths
             ) {
+                $listing = Listing::query()
+                    ->lockForUpdate()
+                    ->findOrFail($listing->id);
+
+                abort_unless(
+                    $listing->seller_id === Auth::id(),
+                    403
+                );
+
+                abort_if(
+                    $listing->sale_mode === 'auction'
+                        || $listing->auction()->exists(),
+                    403,
+                    'Produk lelang tidak dapat diedit melalui Kelola Produk.'
+                );
                 // Update informasi produk.
                 $listing->update([
                     'category_id' => $validated['category_id'],
@@ -430,7 +466,28 @@ class SellerProductController extends Controller
             'Kamu tidak memiliki akses untuk menghapus produk ini.'
         );
 
-        $listing->delete();
+        
+        DB::transaction(function () use ($listing) {
+
+            $listing = Listing::query()
+                ->lockForUpdate()
+                ->findOrFail($listing->id);
+
+            abort_unless(
+                $listing->seller_id === Auth::id(),
+                403
+            );
+
+            abort_if(
+                $listing->sale_mode === 'auction'
+                    || $listing->auction()->exists(),
+                403,
+                'Produk lelang tidak dapat dihapus melalui Kelola Produk.'
+            );
+
+            $listing->delete();
+
+        });
 
         return redirect()
             ->route('seller.products.index')

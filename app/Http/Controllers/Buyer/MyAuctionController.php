@@ -91,4 +91,27 @@ class MyAuctionController extends Controller
         }
         return view('buyer.auctions.show', compact('auction', 'bids', 'order', 'serverNow'));
     }
+
+
+    public function order(Request $request, int $auction)
+    {
+        $userId = (int) $request->user()->id;
+
+        $auction = $this->ownedAuctions($request)
+            ->with(['listing' => fn ($q) => $q->withTrashed()])
+            ->where('status', 'closed')
+            ->where('winner_id', $userId)
+            ->findOrFail($auction);
+
+        $order = Order::where('auction_id', $auction->id)
+            ->where('order_type', 'auction')
+            ->where('buyer_id', $userId)
+            ->firstOrFail();
+
+        return view('buyer.auctions.order', compact(
+            'auction',
+            'order'
+        ));
+    }
+
 }

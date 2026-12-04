@@ -206,6 +206,12 @@
     @endphp
 
     <main class="page">
+        @if (session('auction_simulation_success'))
+            <div class="alert-success" role="status">{{ session('auction_simulation_success') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="alert-success" role="alert" style="border-color:#f2b8b5;background:#fff1ef;color:#b42318;">{{ session('error') }}</div>
+        @endif
         {{-- BREADCRUMB --}}
         <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="{{ route('dashboard') }}">Beranda</a>
@@ -382,6 +388,18 @@
 
                     @endauth
 
+                        {{-- Tombol simulasi hanya untuk admin pada environment local/testing. --}}
+                        @if (app()->environment(['local', 'testing']) && auth()->check() && auth()->user()->hasRole('admin') && $isAuction && $auction && in_array($auction->status, ['running', 'scheduled'], true))
+                            <form method="POST" action="{{ route('admin.auctions.simulate-close', $auction->id) }}"
+                                  onsubmit="return confirm('Akhiri lelang ini sekarang untuk simulasi? Proses ini akan menentukan pemenang dan membuat order jika ada bid.');">
+                                @csrf
+                                <button type="submit" class="btn btn-outline" style="width:100%;border-color:#d97706;color:#92400e;background:#fffbeb;">
+                                    <span class="material-symbols-outlined">science</span>
+                                    Simulasi: Akhiri Lelang Sekarang
+                                </button>
+                                <p class="detail-note" style="text-align:center;">Khusus admin di mode development/testing.</p>
+                            </form>
+                        @endif
 
                     </div>
 

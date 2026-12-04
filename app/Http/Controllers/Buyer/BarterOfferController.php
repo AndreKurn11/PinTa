@@ -71,7 +71,7 @@ class BarterOfferController extends Controller
                     $photo = $owned->primaryImage ?? $owned->images()->first();
                     // Salin foto ke disk privat sebagai snapshot jika tersedia.
                     if ($photo && Storage::disk('public')->exists($photo->image_path)) {
-                        $storedPath = 'barter-offers/'.\Illuminate\Support\Str::uuid().'.'.pathinfo($photo->image_path, PATHINFO_EXTENSION);
+                        $storedPath = 'barter-offers/' . \Illuminate\Support\Str::uuid() . '.' . pathinfo($photo->image_path, PATHINFO_EXTENSION);
                         if (!Storage::disk('local')->put($storedPath, Storage::disk('public')->get($photo->image_path))) {
                             throw new \RuntimeException('Foto gagal disalin.');
                         }
@@ -84,26 +84,58 @@ class BarterOfferController extends Controller
                 }
 
                 $offer = BarterOffer::create([
-                    'checkout_draft_id' => $draft->id, 'listing_id' => $product->id, 'offerer_id' => $user->id,
-                    'offer_type' => !$item ? 'cash' : ($data['cash_amount'] > 0 ? 'mixed' : 'item'),
-                    'cash_amount' => $data['cash_amount'], 'price_difference' => 0,
-                    'message' => $data['message'] ?? null, 'status' => 'pending',
+                    'checkout_draft_id' => $draft->id,
+                    'listing_id' => $product->id,
+                    'offerer_id' => $user->id,
+
+                    'offer_type' => $data['offer_type'],
+                    'cash_amount' => $data['offer_type'] === 'mixed'
+                        ? $data['cash_amount']
+                        : 0,
+
+                    'price_difference' => 0,
+                    'message' => $data['message'] ?? null,
+
+                    'meeting_location' => $data['meeting_location'],
+                    'meeting_date' => $data['meeting_date'],
+                    'meeting_time' => $data['meeting_time'],
+
+                    'status' => 'pending',
                 ]);
                 if ($item) {
                     $savedItem = $offer->items()->create($item);
                     AuditLog::create([
-                        'user_id' => $user->id, 'action' => 'create', 'table_name' => 'barter_offer_items', 'record_id' => $savedItem->id,
-                        'new_values' => ['offer_id' => $offer->id, 'offered_listing_id' => $savedItem->offered_listing_id],
+                        'user_id' => $user->id,
+                        'action' => 'create',
+                        'table_name' => 'barter_offer_items',
+                        'record_id' => $savedItem->id,
+                        'new_values' => [
+                            'status' => 'pending',
+                            'checkout_draft_id' => $draft->id,
+                            'listing_id' => $product->id,
+                            'offer_type' => $offer->offer_type,
+                            'cash_amount' => $offer->cash_amount,
+                            'meeting_location' => $offer->meeting_location,
+                            'meeting_date' => $offer->meeting_date,
+                            'meeting_time' => $offer->meeting_time,
+                        ],
                     ]);
                 }
                 $draft->update(['status' => 'submitted']);
                 AuditLog::create([
-                    'user_id' => $user->id, 'action' => 'create', 'table_name' => 'barter_offers', 'record_id' => $offer->id,
+                    'user_id' => $user->id,
+                    'action' => 'create',
+                    'table_name' => 'barter_offers',
+                    'record_id' => $offer->id,
                     'new_values' => ['status' => 'pending', 'checkout_draft_id' => $draft->id, 'listing_id' => $product->id, 'offer_type' => $offer->offer_type, 'cash_amount' => $offer->cash_amount],
                 ]);
                 AuditLog::create([
-                    'user_id' => $user->id, 'action' => 'status_change', 'table_name' => 'barter_checkout_drafts', 'record_id' => $draft->id,
-                    'old_values' => ['status' => 'draft'], 'new_values' => ['status' => 'submitted'],
+                    'user_id' => $user->id,
+                    'action' => 'status_change',
+                    'table_name' => 'barter_checkout_drafts',
+                    'record_id' => $draft->id,
+                    'old_values' => ['status' => 'draft'],
+                    'new_values' => ['status' => 'submitted'],
                 ]);
                 return $offer;
             });
@@ -157,7 +189,7 @@ class BarterOfferController extends Controller
         $offer = BarterOffer::where('offerer_id', $request->user()->id)->findOrFail($offer);
         $item = $offer->items()->findOrFail($item);
         abort_unless($item->image_path && Storage::disk('local')->exists($item->image_path), 404);
-        
+
         /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
         $disk = Storage::disk('local');
 
@@ -169,7 +201,6 @@ class BarterOfferController extends Controller
                 'X-Content-Type-Options' => 'nosniff',
             ]
         );
-
     }
 
     private function checkDraft(BarterCheckoutDraft $draft): void

@@ -8,44 +8,110 @@ use Illuminate\Http\Request;
 
 class BarterHandoverController extends Controller
 {
+    /**
+     * Memastikan order merupakan milik buyer atau seller yang login.
+     */
     private function ownedOrder(Request $request, int $order): Order
     {
         $user = $request->user();
+
         abort_unless($user->status === 'active', 403);
+
         $order = Order::where('order_type', 'barter')
-            ->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id))
-            ->with(['listing', 'barterOffer.items', 'barterOffer.checkoutDraft', 'barterTransaction', 'buyer', 'seller'])->findOrFail($order);
-        abort_unless((int) $order->buyer_id === (int) $user->id ? $user->hasRole('pembeli') : $user->hasRole('penjual'), 403);
+            ->where(function ($query) use ($user) {
+                $query->where('buyer_id', $user->id)
+                    ->orWhere('seller_id', $user->id);
+            })
+            ->with([
+                'listing',
+                'barterOffer.items',
+                'barterOffer.checkoutDraft',
+                'barterTransaction',
+                'buyer',
+                'seller',
+            ])
+            ->findOrFail($order);
+
+        if ((int) $order->buyer_id === (int) $user->id) {
+            abort_unless($user->hasRole('pembeli'), 403);
+        } else {
+            abort_unless(
+                (int) $order->seller_id === (int) $user->id
+                    && $user->hasRole('penjual'),
+                403
+            );
+        }
+
         return $order;
     }
 
-    public function show(Request $request, int $order, BarterHandoverService $service)
-    {
+    /**
+     * Menampilkan halaman serah terima barter.
+     */
+    public function show(
+        Request $request,
+        int $order,
+        BarterHandoverService $service
+    ) {
         $order = $this->ownedOrder($request, $order);
+
         $paymentReady = $service->paymentReady($order);
-        return view((int) $order->buyer_id === (int) $request->user()->id ? 'barter.handover' : 'barter.seller-handover', compact('order', 'paymentReady'));
+
+        return view(
+            (int) $order->buyer_id === (int) $request->user()->id
+                ? 'barter.handover'
+                : 'barter.seller-handover',
+            compact('order', 'paymentReady')
+        );
     }
 
-    public function send(Request $request, int $order, BarterHandoverService $service)
-    {
+    /**
+     * Konfirmasi serah terima oleh buyer atau seller.
+     */
+    public function receive(
+        Request $request,
+        int $order,
+        BarterHandoverService $service
+    ) {
         $this->ownedOrder($request, $order);
-        $data = $request->validate(['tracking_number' => 'required|string|max:100', 'agreement' => 'accepted']);
-        $service->handover($order, (int) $request->user()->id, 'send', $data['tracking_number']);
-        return redirect()->route('barter.handover.show', $order)->with('success', 'Pengiriman telah dicatat.');
+
+        $request->validate([
+            'agreement' => 'accepted',
+        ]);
+
+        $service->handover(
+            $order,
+            (int) $request->user()->id,
+            'receive'
+        );
+
+        return redirect()
+            ->route('barter.handover.show', $order)
+            ->with(
+                'success',
+                'Konfirmasi serah terima berhasil dicatat.'
+            );
     }
 
-    public function receive(Request $request, int $order, BarterHandoverService $service)
-    {
-        $this->ownedOrder($request, $order);
-        $request->validate(['agreement' => 'accepted']);
-        $service->handover($order, (int) $request->user()->id, 'receive');
-        return redirect()->route('barter.handover.show', $order)->with('success', 'Penerimaan barang telah dicatat.');
-    }
+    /**
+     * Membatalkan penawaran yang masih pending.
+     */
+    public function cancel(
+        Request $request,
+        int $offer,
+        BarterHandoverService $service
+    ) {
+        $request->validate([
+            'agreement' => 'accepted',
+        ]);
 
-    public function cancel(Request $request, int $offer, BarterHandoverService $service)
-    {
-        $request->validate(['agreement' => 'accepted']);
-        $service->cancelPending($offer, (int) $request->user()->id);
-        return redirect()->route('barter.offers.show', $offer)->with('success', 'Penawaran dibatalkan.');
+        $service->cancelPending(
+            $offer,
+            (int) $request->user()->id
+        );
+
+        return redirect()
+            ->route('barter.offers.show', $offer)
+            ->with('success', 'Penawaran berhasil dibatalkan.');
     }
 }

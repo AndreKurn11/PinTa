@@ -71,11 +71,11 @@ class MidtransNotificationController extends Controller
 
         // Pastikan pembayaran memang milik pesanan Direct online.
         if (
-          $order->order_type !== 'direct' ||
-          $order->payment_method !== 'transfer'
+          !in_array($order->order_type, ['direct', 'auction'], true)
+          || $order->payment_method !== 'transfer'
         ) {
           throw new \RuntimeException(
-            'Notifikasi bukan untuk pembayaran Direct online.'
+            'Notifikasi bukan untuk pembayaran online yang valid.'
           );
         }
 

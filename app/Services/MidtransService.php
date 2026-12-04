@@ -10,33 +10,25 @@ use RuntimeException;
 
 class MidtransService
 {
-  /**
-   * Membuat transaksi pembayaran Snap Midtrans.
-   */
   public function createSnapTransaction(Order $order): array
   {
-    // Pastikan pesanan merupakan pembelian Direct.
+    // Mendukung Direct dan Auction.
     if (
-      $order->order_type !== 'direct'
+      !in_array($order->order_type, ['direct', 'auction'], true)
       || $order->payment_method !== 'transfer'
     ) {
       throw new RuntimeException(
-        'Pesanan bukan transaksi pembayaran online Direct.'
+        'Pesanan bukan transaksi pembayaran online yang valid.'
       );
     }
 
-    // Pastikan pesanan masih menunggu pembayaran.
     if ($order->status !== 'awaiting_payment') {
       throw new RuntimeException(
         'Pesanan tidak berada dalam status menunggu pembayaran.'
       );
     }
 
-    // Ambil data pembeli dan produk.
-    $order->loadMissing([
-      'buyer',
-      'listing',
-    ]);
+    $order->loadMissing(['buyer', 'listing']);
 
     $buyer = $order->buyer;
     $listing = $order->listing;
@@ -47,7 +39,6 @@ class MidtransService
       );
     }
 
-    // Ambil konfigurasi Midtrans.
     $serverKey = config('services.midtrans.server_key');
     $clientKey = config('services.midtrans.client_key');
 
@@ -75,7 +66,6 @@ class MidtransService
       true
     );
 
-    // Nominal dalam Rupiah harus berupa integer.
     $grossAmount = (int) round(
       (float) $order->total_amount
     );
@@ -86,32 +76,29 @@ class MidtransService
 
     $feeAmount = $grossAmount - $itemAmount;
 
-    if ($grossAmount <= 0 || $itemAmount <= 0 || $feeAmount < 0) {
+    if (
+      $grossAmount <= 0
+      || $itemAmount <= 0
+      || $feeAmount < 0
+    ) {
       throw new RuntimeException(
         'Nominal pembayaran tidak valid.'
       );
     }
 
-    // ID transaksi harus unik untuk setiap percobaan pembayaran.
     $transactionId = $order->order_code
       . '-'
       . Str::upper(Str::random(8));
 
-    // Detail produk.
     $itemDetails = [
       [
         'id' => (string) $listing->id,
         'price' => $itemAmount,
         'quantity' => 1,
-        'name' => mb_substr(
-          $listing->title,
-          0,
-          50
-        ),
+        'name' => mb_substr($listing->title, 0, 50),
       ],
     ];
 
-    // Tambahkan biaya layanan jika ada.
     if ($feeAmount > 0) {
       $itemDetails[] = [
         'id' => 'PINTA-FEE',
@@ -121,7 +108,6 @@ class MidtransService
       ];
     }
 
-    // Data transaksi yang dikirim ke Midtrans.
     $params = [
       'transaction_details' => [
         'order_id' => $transactionId,
@@ -133,7 +119,7 @@ class MidtransService
       'customer_details' => [
         'first_name' => $buyer->name,
         'email' => $buyer->email,
-        'phone' => $order->recipient_phone,
+        'phone' => $order->recipient_phone ?: $buyer->phone,
       ],
 
       'credit_card' => [
@@ -141,7 +127,6 @@ class MidtransService
       ],
     ];
 
-    // Kirim transaksi ke Midtrans.
     $response = Snap::createTransaction($params);
 
     return [

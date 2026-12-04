@@ -26,6 +26,7 @@ use App\Http\Controllers\BarterHandoverController;
 use App\Http\Controllers\Buyer\BidController;
 use App\Http\Controllers\Seller\SellerAuctionController;
 use App\Http\Controllers\Buyer\MyAuctionController;
+use App\Http\Controllers\Buyer\AuctionPaymentController;
 
 use App\Http\Controllers\Buyer\OrderController;
 use App\Http\Controllers\Seller\SellerDirectOrderController;
@@ -197,15 +198,20 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('auction')
         ->name('auction.mine.show');
 
-        ->name('auction.mine.show');
-    
-    
     Route::get('/my-auctions/{auction}/order', [
-        MyAuctionController::class, 'order'
+        MyAuctionController::class,
+        'order'
     ])
         ->whereNumber('auction')
         ->name('auction.mine.order');
 
+    // PEMBAYARAN PEMENANG LELANG
+    Route::post('/orders/{order}/auction/payment', [
+        AuctionPaymentController::class,
+        'pay'
+    ])
+        ->whereNumber('order')
+        ->name('orders.auction.payment');
 
     // ==========================================
     // DIRECT CHECKOUT ROUTES

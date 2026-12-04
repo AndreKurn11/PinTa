@@ -443,13 +443,6 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('order')
         ->name('barter.handover.show');
 
-    Route::post('/barter/handover/{order}/send', [
-        BarterHandoverController::class,
-        'send'
-    ])
-        ->whereNumber('order')
-        ->name('barter.handover.send');
-
     Route::post('/barter/handover/{order}/receive', [
         BarterHandoverController::class,
         'receive'

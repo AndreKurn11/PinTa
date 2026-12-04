@@ -351,6 +351,37 @@
             background: #1f6042;
         }
 
+        .barter-action {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .barter-action a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border-radius: 9px;
+            background: #7542a8;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .barter-action a:hover {
+            background: #60358c;
+        }
+
+        .barter-action p {
+            margin-bottom: 9px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
         .cod-confirm-note {
             width: 100%;
             padding: 12px;
@@ -767,6 +798,17 @@
                     }
                 }
 
+                if ($order->order_type === 'barter') {
+                    if ($order->status === 'completed') {
+                        $displayStatus = 'completed';
+                        $displayStatusLabel = 'Barter Selesai';
+                    } elseif (in_array($order->status, ['cancelled', 'disputed'])) {
+                        // Pertahankan status transaksi yang sudah ditutup.
+                    } else {
+                        $displayStatus = 'cod_pending';
+                        $displayStatusLabel = 'Menunggu Serah Terima';
+                    }
+                }
                 $product = $order->listing;
                 $imagePath = $product?->primaryImage?->image_path;
             @endphp
@@ -994,6 +1036,29 @@
 
                         @endif
 
+                        {{-- AKSI KHUSUS BARTER --}}
+                        @if ($order->order_type === 'barter' && $order->barter_offer_id)
+                            <div class="barter-action">
+                                @if ($order->status === 'completed')
+                                    <p>
+                                        <strong>Barter berhasil diselesaikan.</strong>
+                                        Kedua pihak telah mengonfirmasi pertukaran.
+                                    </p>
+                                @else
+                                    <p>
+                                        Penawaran barter telah diterima.
+                                        Lanjutkan ke halaman serah terima untuk melakukan konfirmasi.
+                                    </p>
+                                @endif
+
+                                <a href="{{ route('barter.handover.show', $order->id) }}">
+                                    <span class="material-symbols-outlined">handshake</span>
+                                    {{ $order->status === 'completed'
+                                        ? 'Lihat Detail Barter'
+                                        : 'Konfirmasi Serah Terima Barter' }}
+                                </a>
+                            </div>
+                        @endif
                     </div>
 
                 </article>

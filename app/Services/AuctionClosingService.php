@@ -21,13 +21,17 @@ class AuctionClosingService
                 ->lockForUpdate()->findOrFail($auctionId);
 
             // Periksa ulang deadline setelah lock, termasuk perpanjangan anti-sniper.
-            if (!in_array($auction->status, ['running', 'scheduled'], true)
-                || now()->lt($auction->end_time)) {
+            if (
+                !in_array($auction->status, ['running', 'scheduled'], true)
+                || now()->lt($auction->end_time)
+            ) {
                 return 'skipped';
             }
 
-            if ($listing->trashed() || $listing->sale_mode !== 'auction'
-                || $listing->status !== 'active') {
+            if (
+                $listing->trashed() || $listing->sale_mode !== 'auction'
+                || $listing->status !== 'active'
+            ) {
                 throw new RuntimeException('Listing tidak aktif atau tidak sesuai. Perlu pemeriksaan manual.');
             }
 
@@ -66,7 +70,7 @@ class AuctionClosingService
                     'platform_fee_amount' => 0,
                     'total_amount' => $winner->amount,
                     'seller_net_amount' => $winner->amount,
-                    'payment_method' => null,
+                    'payment_method' => 'transfer',
                     'status' => 'awaiting_payment',
                 ]);
                 $listing->status = 'in_transaction';
@@ -83,8 +87,10 @@ class AuctionClosingService
 
             $this->audit('status_change', 'listings', $listing->id, ['status' => $oldListing], ['status' => $listing->status]);
             $this->audit('status_change', 'auctions', $auction->id, $oldAuction, [
-                'status' => 'closed', 'winner_id' => $auction->winner_id,
-                'winning_bid_id' => $auction->winning_bid_id, 'order_id' => $order?->id,
+                'status' => 'closed',
+                'winner_id' => $auction->winner_id,
+                'winning_bid_id' => $auction->winning_bid_id,
+                'order_id' => $order?->id,
             ]);
 
             return $winner ? 'winner' : 'no_bids';
@@ -94,9 +100,14 @@ class AuctionClosingService
     private function audit(string $action, string $table, int $id, ?array $old, array $new): void
     {
         AuditLog::create([
-            'user_id' => null, 'action' => $action, 'table_name' => $table,
-            'record_id' => $id, 'old_values' => $old, 'new_values' => $new,
-            'ip_address' => null, 'user_agent' => null,
+            'user_id' => null,
+            'action' => $action,
+            'table_name' => $table,
+            'record_id' => $id,
+            'old_values' => $old,
+            'new_values' => $new,
+            'ip_address' => null,
+            'user_agent' => null,
         ]);
     }
 }

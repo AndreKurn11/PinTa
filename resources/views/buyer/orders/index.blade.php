@@ -497,6 +497,69 @@
             background: var(--primary-dark);
         }
 
+        /* AUCTION PAYMENT POPUP */
+        .auction-payment-action {
+            width: 100%;
+            margin-top: 12px;
+            padding: 15px;
+            border: 1px solid #f0dfc8;
+            border-radius: 12px;
+            background: #fffaf2;
+        }
+
+        .auction-payment-action p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .auction-payment-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 9px;
+            background: var(--primary);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .auction-payment-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .auction-payment-btn:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .auction-payment-success {
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #eaf7ef;
+            color: #287a55;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .flash-error {
+            margin-bottom: 18px;
+            padding: 13px 16px;
+            border-radius: 10px;
+            background: #fff0ee;
+            color: #b42318;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
         /* Pagination */
         .pagination {
             margin-top: 25px;
@@ -643,25 +706,16 @@
                 </div>
             @endif
 
+            @if (session('error'))
+                <div class="flash-error">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             <div class="total-orders">
                 {{ $orders->total() }} Pesanan
             </div>
         </div>
-
-        @if(request()->filled('order'))
-
-            <p>
-
-                <a class="btn-primary"
-                href="{{ route('orders.index') }}">
-
-                    Lihat Semua Pesanan
-
-                </a>
-
-            </p>
-
-        @endif
 
         {{-- Daftar Pesanan --}}
         @forelse ($orders as $order)
@@ -792,22 +846,6 @@
 
                     </div>
 
-
-                    @if($order->order_type === 'auction' && $order->auction_id)
-
-                        <div class="order-footer">
-
-                            <a class="btn-primary"
-                            href="{{ route('auction.mine.order', $order->auction_id) }}">
-
-                                Detail Pesanan Kemenangan
-
-                            </a>
-
-                        </div>
-
-                    @endif
-
                     {{-- Footer Card --}}
                     <div class="order-footer">
 
@@ -861,6 +899,41 @@
                                     {{ ucfirst(str_replace('_', ' ', $order->latestPayment->status)) }}
                                 </strong>
                             </div>
+                        @endif
+
+                        {{-- PEMBAYARAN PEMENANG LELANG --}}
+                        @if ($order->order_type === 'auction' && $order->payment_method === 'transfer')
+                            @if ($order->status === 'awaiting_payment')
+                                <div class="auction-payment-action">
+                                    <p>
+                                        <strong>Selamat, kamu memenangkan lelang!</strong><br>
+                                        Selesaikan pembayaran agar penjual dapat memproses pesanan.
+                                    </p>
+                                    <p>
+                                        Total pembayaran:
+                                        <strong>Rp {{ number_format((float) $order->total_amount, 0, ',', '.') }}</strong>
+                                    </p>
+                                    <form
+                                        action="{{ route('orders.auction.payment', ['order' => $order->id], false) }}"
+                                        method="POST"
+                                    >
+                                        @csrf
+                                        <button
+                                            type="button"
+                                            class="auction-payment-btn"
+                                            onclick="payAuction({{ $order->id }}, this)"
+                                        >
+                                            <span class="material-symbols-outlined">payments</span>
+                                            Bayar Sekarang
+                                        </button>
+                                    </form>
+                                </div>
+                            @elseif ($order->status === 'paid')
+                                <div class="auction-payment-success">
+                                    <strong>✓ Pembayaran berhasil!</strong><br>
+                                    Pesanan sedang menunggu proses penjual.
+                                </div>
+                            @endif
                         @endif
 
                         @if ($order->order_type === 'direct' && $order->payment_method === 'cod')
@@ -967,6 +1040,93 @@
     <footer class="footer">
         &copy; {{ date('Y') }} PinTa - Marketplace Mahasiswa
     </footer>
+
+    {{-- Midtrans Snap Sandbox --}}
+    <script
+        src="https://app.sandbox.midtrans.com/snap/snap.js"
+        data-client-key="{{ config('services.midtrans.client_key') }}">
+    </script>
+
+    <script>
+        async function payAuction(orderId, button) {
+            const form = button.closest('form');
+            const tokenInput = form?.querySelector('input[name="_token"]');
+
+            if (!window.snap) {
+                alert('Midtrans Snap belum berhasil dimuat. Periksa koneksi atau Client Key.');
+                console.error('window.snap tidak tersedia.');
+                return;
+            }
+
+            if (!form || !tokenInput) {
+                alert('Form pembayaran atau CSRF token tidak ditemukan.');
+                return;
+            }
+
+            const originalText = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = 'Menyiapkan pembayaran...';
+
+            try {
+                console.log('Payment URL:', form.action);
+                console.log('Current origin:', window.location.origin);
+
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': tokenInput.value
+                    }
+                });
+
+                const responseText = await response.text();
+                let data;
+
+                try {
+                    data = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.error('Respons server bukan JSON:', responseText);
+                    throw new Error('Server mengirim respons yang tidak valid. Periksa log Laravel.');
+                }
+
+                if (!response.ok) {
+                    throw new Error(data.message || `Permintaan pembayaran gagal (HTTP ${response.status}).`);
+                }
+
+                if (!data.snap_token) {
+                    throw new Error(data.message || 'Snap Token tidak ditemukan.');
+                }
+
+                button.disabled = false;
+                button.innerHTML = originalText;
+
+                window.snap.pay(data.snap_token, {
+                    onSuccess: function(result) {
+                        alert('Pembayaran berhasil!');
+                        window.location.reload();
+                    },
+                    onPending: function(result) {
+                        alert('Pembayaran sedang menunggu konfirmasi.');
+                        window.location.reload();
+                    },
+                    onError: function(result) {
+                        alert('Pembayaran gagal. Silakan coba kembali.');
+                        console.error('Midtrans error:', result);
+                    },
+                    onClose: function() {
+                        console.log('Popup Midtrans ditutup oleh pengguna.');
+                    }
+                });
+            } catch (error) {
+                console.error('Auction Payment Error:', error);
+                alert(error.message || 'Terjadi kesalahan saat menyiapkan pembayaran.');
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
+        }
+    </script>
 
 </body>
 </html>

@@ -31,6 +31,7 @@ use App\Http\Controllers\BarterHandoverController;
 use App\Http\Controllers\Buyer\BidController;
 use App\Http\Controllers\Seller\SellerAuctionController;
 use App\Http\Controllers\Buyer\MyAuctionController;
+use App\Http\Controllers\Buyer\AuctionPaymentController;
 
 use App\Http\Controllers\Buyer\OrderController;
 use App\Http\Controllers\Seller\SellerDirectOrderController;
@@ -215,6 +216,7 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->name('auction.mine.show');
 <<<<<<< HEAD
 
+<<<<<<< HEAD
 >>>>>>> 4591e67 (menambahkan fitur simulasi lelang selesai)
 =======
 <<<<<<< HEAD
@@ -222,14 +224,27 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
 =======
     
     
+=======
+>>>>>>> 56146b1 (menambahkan modul pembayaran pada penjualan lelang)
     Route::get('/my-auctions/{auction}/order', [
-        MyAuctionController::class, 'order'
+        MyAuctionController::class,
+        'order'
     ])
         ->whereNumber('auction')
         ->name('auction.mine.order');
 
+<<<<<<< HEAD
 >>>>>>> bffcb5e (final revisi dari modul lelang yang sudah disesuaikan 4/4)
 >>>>>>> refs/rewritten/main-3
+=======
+    // PEMBAYARAN PEMENANG LELANG
+    Route::post('/orders/{order}/auction/payment', [
+        AuctionPaymentController::class,
+        'pay'
+    ])
+        ->whereNumber('order')
+        ->name('orders.auction.payment');
+>>>>>>> 56146b1 (menambahkan modul pembayaran pada penjualan lelang)
 
     // ==========================================
     // DIRECT CHECKOUT ROUTES

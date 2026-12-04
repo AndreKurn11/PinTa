@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreBarterCheckoutRequest extends FormRequest
 {
@@ -16,8 +15,13 @@ class StoreBarterCheckoutRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'delivery_method' => ['required', Rule::in(['cod', 'shipping'])],
+            // Barter pada alur baru hanya menggunakan COD.
+            'delivery_method' => ['required', 'in:cod'],
+
+            // Alamat/area awal pembeli.
+            // Titik temu final dipilih pada tahap pengajuan barter.
             'delivery_address' => ['required', 'string', 'max:1000'],
+
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
@@ -26,8 +30,15 @@ class StoreBarterCheckoutRequest extends FormRequest
     {
         return [
             'delivery_method' => 'metode serah terima',
-            'delivery_address' => 'alamat atau titik temu',
+            'delivery_address' => 'alamat atau area domisili',
             'notes' => 'catatan',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'delivery_method.in' => 'Barter hanya dapat dilakukan dengan COD atau bertemu langsung.',
         ];
     }
 }

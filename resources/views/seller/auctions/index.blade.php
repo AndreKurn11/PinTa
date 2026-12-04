@@ -11,6 +11,11 @@
     <h1>Kelola Lelang</h1>
     <p>Pantau penawaran, jadwal, dan status lelang milik tokomu.</p>
 </div>
+@if(session('success'))
+    <div class="auction-success" role="status">
+        {{ session('success') }}
+    </div>
+@endif
 <div class="stats">
     @foreach(['running', 'ended', 'closed'] as $key)
         <div class="stat-card">
@@ -23,7 +28,7 @@
 <section class="card">
     <div class="card-heading">
         <div><h2>Daftar Lelang</h2><p class="auction-meta">Data diperbarui saat halaman dimuat ulang.</p></div>
-        <a class="btn" href="{{ route('seller.products.create') }}">Tambah Produk</a>
+        <a class="btn" href="{{ route('seller.products.create', ['mode' => 'auction']) }}">Tambah Produk Lelang</a>
     </div>
     <nav class="auction-filters" aria-label="Filter status lelang">
         @foreach($labels as $key => $label)
@@ -45,7 +50,9 @@
                 @if($auction->effective_status === 'running')
                     <p>Sisa waktu: <span class="auction-clock" data-auction-end="{{ $auction->end_time->getTimestampMs() }}">—</span></p>
                 @endif
-                <p>Berakhir: {{ $auction->end_time->format('d/m/Y H:i') }}</p>
+                <p>Harga pembuka: Rp{{ number_format($auction->start_price, 0, ',', '.') }}</p>
+                <p>Durasi jadwal termasuk perpanjangan:{{ (int) ceil(abs($auction->start_time->diffInSeconds($auction->end_time)) / 60) }} menit</p>
+                <p>Berakhir:{{ $auction->end_time->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</p>
             </div>
             <a class="btn" href="{{ route('seller.auctions.show', $auction->id) }}">Lihat Detail</a>
         </div>

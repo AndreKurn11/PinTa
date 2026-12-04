@@ -6,6 +6,9 @@
 
 @php
     $isEdit = isset($listing);
+
+    $auctionCreate = !$isEdit
+        && old('sale_mode', request()->query('mode')) === 'auction';
 @endphp
 
 <style>
@@ -51,7 +54,13 @@
     <header class="hero">
         <div>
             <span class="eyebrow">Katalog Toko PinTa</span>
-            <h1>{{ $isEdit ? 'Edit Produk' : 'Posting Produk' }}</h1>
+            <h1 id="product-form-title">
+                {{ $isEdit
+                    ? 'Edit Produk'
+                    : ($auctionCreate
+                        ? 'Tambah Produk Lelang'
+                        : 'Posting Produk') }}
+            </h1>
             <p>
                 {{ $isEdit
                     ? 'Perbarui informasi produk yang kamu jual di PinTa.'
@@ -135,9 +144,23 @@
                         <label for="sale_mode">Mode Penjualan <span class="required">*</span></label>
                         <select name="sale_mode" id="sale_mode" required>
                             <option value="">Pilih mode penjualan</option>
-                            <option value="direct" {{ old('sale_mode', $listing->sale_mode ?? '') == 'direct' ? 'selected' : '' }}>Direct (Jual Langsung)</option>
-                            <option value="auction" {{ old('sale_mode', $listing->sale_mode ?? '') == 'auction' ? 'selected' : '' }}>Auction (Lelang)</option>
-                            <option value="barter" {{ old('sale_mode', $listing->sale_mode ?? '') == 'barter' ? 'selected' : '' }}>Barter (Tukar Barang)</option>
+                            <option value="direct"
+                                {{ !$auctionCreate
+                                    && old('sale_mode', $listing->sale_mode ?? '') == 'direct'
+                                    ? 'selected' : '' }}>
+                                Direct (Jual Langsung)
+                            </option>
+                            @unless($isEdit)
+                                <option value="auction" @selected($auctionCreate)>
+                                    Auction (Lelang)
+                                </option>
+                            @endunless
+                            <option value="barter"
+                                {{ !$auctionCreate
+                                    && old('sale_mode', $listing->sale_mode ?? '') == 'barter'
+                                    ? 'selected' : '' }}>
+                                Barter (Tukar Barang)
+                            </option>
                         </select>
                     </div>
                     <div class="field">
@@ -200,7 +223,13 @@
                     <a href="{{ route('seller.products.index') }}" class="btn btn-secondary">Batal</a>
                     <button type="submit" class="btn btn-primary">
                         {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Produk' }}
-                        <span aria-hidden="true">→</span>
+                        <span id="product-submit-label">
+                            {{ $isEdit
+                                ? 'Simpan Perubahan'
+                                : ($auctionCreate
+                                    ? 'Posting Produk Lelang'
+                                    : 'Simpan Produk') }}
+                        </span>
                     </button>
                 </div>
             </div>

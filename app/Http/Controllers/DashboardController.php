@@ -12,7 +12,36 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $query = Listing::active()
-            ->with(['category', 'primaryImage']);
+            ->with(['category', 'primaryImage', 'auction']);
+
+        // Hanya tampilkan lelang yang masih menerima penawaran.
+        $now = now();
+
+        $query->where(function ($q) use ($now) {
+
+            $q->where('sale_mode', '!=', 'auction')
+
+                ->orWhere(function ($q) use ($now) {
+
+                    $q->where('sale_mode', 'auction')
+
+                        ->whereHas('auction', function ($auction) use ($now) {
+
+                            $auction->where('status', 'running')
+                                ->where('start_time', '<=', $now)
+                                ->where('end_time', '>', $now);
+
+                        });
+
+                });
+
+        });
+
+        // Harga urut harus sama dengan harga yang ditampilkan pada kartu.
+        $displayPrice = "CASE WHEN listings.sale_mode = 'auction' THEN
+            (SELECT auctions.current_price FROM auctions
+            WHERE auctions.listing_id = listings.id LIMIT 1)
+            ELSE listings.price END";
 
         // Pencarian berdasarkan nama dan deskripsi produk
         if ($request->filled('q')) {
@@ -39,13 +68,13 @@ class DashboardController extends Controller
         // Pengurutan produk
         switch ($request->input('sort', 'latest')) {
             case 'cheapest':
-                $query->orderByRaw('price IS NULL ASC')
-                    ->orderBy('price', 'asc');
+                $query->orderByRaw("($displayPrice) IS NULL ASC")
+                    ->orderByRaw("($displayPrice) ASC");
                 break;
 
             case 'expensive':
-                $query->orderByRaw('price IS NULL ASC')
-                    ->orderBy('price', 'desc');
+                $query->orderByRaw("($displayPrice) IS NULL ASC")
+                    ->orderByRaw("($displayPrice) DESC");
                 break;
 
             default:

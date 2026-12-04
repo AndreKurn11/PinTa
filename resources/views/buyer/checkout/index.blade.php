@@ -166,17 +166,34 @@
         @endif
         @php
             $photo = $product->primaryImage ?? $product->images->first();
-            $method = old('delivery_method', $draft?->delivery_method ?? 'cod');
         @endphp
         <form method="POST" action="{{ route('barter.checkout.store', $product->id) }}" class="checkout-grid">
             @csrf
             <div>
                 <section class="checkout-card">
-                    <h2><span class="material-symbols-outlined">location_on</span> Alamat &amp; Titik Serah Terima</h2>
+                    <h2>
+                        <span class="material-symbols-outlined">location_on</span>
+                        Alamat & Area Pembeli
+                    </h2>
+
                     <strong>{{ auth()->user()->name }}</strong>
-                    <label class="field" for="delivery_address">Alamat atau titik temu</label>
-                    <textarea id="delivery_address" name="delivery_address" rows="3" maxlength="1000" required>{{ old('delivery_address', $draft?->delivery_address ?? auth()->user()->address) }}</textarea>
-                    <p class="checkout-note">Untuk COD, isi lokasi pertemuan yang diusulkan. Untuk pengiriman, isi alamat tujuan.</p>
+
+                    <label class="field" for="delivery_address">
+                        Alamat atau area domisili
+                    </label>
+
+                    <textarea
+                        id="delivery_address"
+                        name="delivery_address"
+                        rows="3"
+                        maxlength="1000"
+                        required
+                    >{{ old('delivery_address', $draft?->delivery_address ?? auth()->user()->address) }}</textarea>
+
+                    <p class="checkout-note">
+                        Informasi ini digunakan sebagai referensi awal.
+                        Lokasi dan waktu pertemuan final akan dipilih saat menyusun penawaran barter.
+                    </p>
                 </section>
                 <section class="checkout-card">
                     <h2>Barang yang Dipilih</h2>
@@ -191,10 +208,36 @@
                 </section>
                 <section class="checkout-card">
                     <h2>Metode Serah Terima</h2>
-                    <label class="choice"><input type="radio" name="delivery_method" value="cod" @checked($method === 'cod') required><span><strong>COD / Bertemu langsung</strong><br><span class="checkout-note">Sepakati titik temu bersama pemilik barang.</span></span></label>
-                    <label class="choice"><input type="radio" name="delivery_method" value="shipping" @checked($method === 'shipping') required><span><strong>Pengiriman manual</strong><br><span class="checkout-note">Kurir dan biaya disepakati kemudian.</span></span></label>
-                    <label class="field" for="notes">Catatan (opsional)</label>
-                    <textarea id="notes" name="notes" rows="3" maxlength="2000">{{ old('notes', $draft?->notes) }}</textarea>
+
+                    <label class="choice">
+                        <input
+                            type="radio"
+                            name="delivery_method"
+                            value="cod"
+                            checked
+                            required
+                        >
+
+                        <span>
+                            <strong>COD / Bertemu langsung</strong>
+                            <br>
+                            <span class="checkout-note">
+                                Pembeli dan penjual bertemu langsung untuk melakukan pertukaran barang.
+                            </span>
+                        </span>
+                    </label>
+
+                    <label class="field" for="notes">
+                        Catatan (opsional)
+                    </label>
+
+                    <textarea
+                        id="notes"
+                        name="notes"
+                        rows="3"
+                        maxlength="2000"
+                        placeholder="Tambahkan catatan jika diperlukan..."
+                    >{{ old('notes', $draft?->notes) }}</textarea>
                 </section>
             </div>
             <aside>
@@ -202,8 +245,18 @@
                     <h2>Ringkasan Checkout</h2>
                     <div class="summary-row"><span>Estimasi nilai barang</span><strong>{{ $product->price === null ? 'Negosiasi' : 'Rp ' . number_format($product->price, 0, ',', '.') }}</strong></div>
                     <div class="summary-row"><span>Uang tambahan</span><strong>Belum ditentukan</strong></div>
-                    <div class="summary-row"><span>Ongkir &amp; biaya layanan</span><strong>Belum dihitung</strong></div>
-                    <div class="info-box"><strong>Belum ada pembayaran</strong><p>Nilai barang bukan tagihan. Penawaran dan biaya ditentukan setelah checkout.</p></div>
+                    <div class="summary-row">
+                        <span>Metode serah terima</span>
+                        <strong>COD / Bertemu langsung</strong>
+                    </div>
+                    <div class="info-box">
+                        <strong>Belum ada pembayaran</strong>
+                        <p>
+                            Checkout ini hanya membuat draft barter.
+                            Detail barang, tambahan uang, lokasi, dan waktu pertemuan
+                            akan ditentukan pada tahap pengajuan penawaran.
+                        </p>
+                    </div>
                     <button type="submit" class="btn btn-barter checkout-submit">Lanjut Pengajuan Barter</button>
                     <p class="checkout-note">Draft berlaku 30 menit setelah disimpan. Produk belum direservasi.</p>
                 </section>

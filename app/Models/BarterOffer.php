@@ -8,11 +8,29 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BarterOffer extends Model
 {
-    protected $fillable = ['checkout_draft_id', 'listing_id', 'offerer_id', 'offer_type', 'cash_amount', 'price_difference', 'message', 'status', 'responded_at'];
+    protected $fillable = [
+        'checkout_draft_id',
+        'listing_id',
+        'offerer_id',
+        'offer_type',
+        'cash_amount',
+        'price_difference',
+        'message',
+        'meeting_location',
+        'meeting_date',
+        'meeting_time',
+        'status',
+        'responded_at',
+    ];
 
     protected function casts(): array
     {
-        return ['cash_amount' => 'decimal:2', 'price_difference' => 'decimal:2', 'responded_at' => 'datetime'];
+        return [
+            'cash_amount' => 'decimal:2',
+            'price_difference' => 'decimal:2',
+            'meeting_date' => 'date',
+            'responded_at' => 'datetime',
+        ];
     }
 
     public function listing(): BelongsTo

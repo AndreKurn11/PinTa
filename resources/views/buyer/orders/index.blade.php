@@ -312,6 +312,110 @@
             background: #fff3dc;
         }
 
+        .status.cod_pending {
+            color: #9a5b3d;
+            background: #f5e9e2;
+        }
+
+        .status.cod_approved {
+            color: #2563a6;
+            background: #eaf3ff;
+        }
+
+        .status.cod_waiting_seller {
+            color: #a66a12;
+            background: #fff3dc;
+        }
+
+        .cod-confirm-wrap {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .cod-confirm-btn {
+            border: none;
+            border-radius: 9px;
+            padding: 11px 15px;
+            background: #287a55;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .cod-confirm-btn:hover {
+            background: #1f6042;
+        }
+
+        .cod-confirm-note {
+            width: 100%;
+            padding: 12px;
+            border-radius: 9px;
+            background: #eaf7ef;
+            color: #287a55;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .cod-history {
+            width: 100%;
+            margin-top: 12px;
+            padding: 15px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+        }
+
+        .cod-history h4 {
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .cod-history-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 11px;
+        }
+
+        .cod-history-item span {
+            color: var(--muted);
+        }
+
+        .cod-history-item strong {
+            text-align: right;
+        }
+
+        .cod-rejection {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #fff0ee;
+            color: #b42318;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .cod-completed {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #eaf7ef;
+            color: #287a55;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
         .status.paid {
             color: #2563a6;
             background: #eaf3ff;
@@ -410,6 +514,16 @@
         .pagination a,
         .pagination span {
             border-radius: 8px !important;
+        }
+
+        .flash-success {
+            margin-bottom: 18px;
+            padding: 13px 16px;
+            border-radius: 10px;
+            background: #eaf7ef;
+            color: #287a55;
+            font-size: 13px;
+            font-weight: 600;
         }
 
         .footer {
@@ -523,6 +637,12 @@
                 <p>Pantau dan lihat seluruh transaksi yang pernah kamu lakukan di PinTa.</p>
             </div>
 
+            @if (session('success'))
+                <div class="flash-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
             <div class="total-orders">
                 {{ $orders->total() }} Pesanan
             </div>
@@ -564,9 +684,34 @@
                 ];
 
                 $paymentLabels = [
-                    'transfer' => 'Transfer',
-                    'cod' => 'COD',
+                    'transfer' => 'Pembayaran Online',
+                    'cod' => 'COD / Bayar saat bertemu',
                 ];
+
+                // Status yang ditampilkan disesuaikan dengan metode pembayaran.            
+                $displayStatus = $order->status;
+                $displayStatusLabel = $statusLabels[$order->status] ?? ucfirst($order->status);
+
+                if ($order->order_type === 'direct' && $order->payment_method === 'cod') {
+                    if ($order->cod_status === 'pending_seller_approval') {
+                        $displayStatus = 'cod_pending';
+                        $displayStatusLabel = 'Menunggu Persetujuan Penjual';
+                    } elseif ($order->cod_status === 'rejected') {
+                        $displayStatus = 'cancelled';
+                        $displayStatusLabel = 'Pengajuan COD Ditolak';
+                    } elseif ($order->cod_status === 'approved') {
+                        if ($order->status === 'completed') {
+                            $displayStatus = 'completed';
+                            $displayStatusLabel = 'Transaksi Selesai';
+                        } elseif ($order->cod_buyer_confirmed_at !== null) {
+                            $displayStatus = 'cod_waiting_seller';
+                            $displayStatusLabel = 'Menunggu Konfirmasi Penjual';
+                        } else {
+                            $displayStatus = 'cod_approved';
+                            $displayStatusLabel = 'COD Disetujui';
+                        }
+                    }
+                }
 
                 $product = $order->listing;
                 $imagePath = $product?->primaryImage?->image_path;
@@ -591,12 +736,12 @@
                             </div>
                         </div>
 
-                        <span class="status {{ $order->status }}">
+                        <span class="status {{ $displayStatus }}">
                             <span class="material-symbols-outlined">
                                 circle
                             </span>
 
-                            {{ $statusLabels[$order->status] ?? ucfirst($order->status) }}
+                            {{ $displayStatusLabel }}
                         </span>
                     </div>
 
@@ -673,12 +818,108 @@
                             </strong>
                         </div>
 
+                        @if ($order->payment_method === 'cod')
+                            <div class="payment-info">
+                                Status COD:
+                                <strong>
+                                    @if ($order->cod_status === 'pending_seller_approval')
+                                        Menunggu persetujuan penjual
+                                    @else
+                                        {{ ucfirst(str_replace('_', ' ', $order->cod_status ?? 'Belum ditentukan')) }}
+                                    @endif
+                                </strong>
+                            </div>
+
+                            @if ($order->meeting_location)
+                                <div class="payment-info">
+                                    Lokasi pertemuan:
+                                    <strong>{{ $order->meeting_location }}</strong>
+                                </div>
+                            @endif
+
+                            @if ($order->meeting_datetime)
+                                <div class="payment-info">
+                                    Jadwal pertemuan:
+                                    <strong>
+                                        {{ $order->meeting_datetime->format('d M Y, H:i') }}
+                                    </strong>
+                                </div>
+                            @endif
+                        @endif
+
                         <div class="payment-info">
                             Harga produk:
                             <strong>
                                 Rp {{ number_format((float) $order->item_amount, 0, ',', '.') }}
                             </strong>
                         </div>
+
+                        @if ($order->payment_method === 'transfer' && $order->latestPayment)
+                            <div class="payment-info">
+                                Status pembayaran:
+                                <strong>
+                                    {{ ucfirst(str_replace('_', ' ', $order->latestPayment->status)) }}
+                                </strong>
+                            </div>
+                        @endif
+
+                        @if ($order->order_type === 'direct' && $order->payment_method === 'cod')
+
+                            <div class="cod-history">
+
+                                <h4>Riwayat Transaksi COD</h4>
+
+                                <div class="cod-history-item">
+                                    <span>Pengajuan COD</span>
+                                    <strong>
+                                        {{ $order->cod_status === 'rejected' ? 'Ditolak' : 'Diajukan' }}
+                                    </strong>
+                                </div>
+
+                                @if ($order->cod_approved_at)
+                                    <div class="cod-history-item">
+                                        <span>Disetujui penjual</span>
+                                        <strong>
+                                            {{ $order->cod_approved_at->format('d M Y, H:i') }}
+                                        </strong>
+                                    </div>
+                                @endif
+
+                                @if ($order->cod_buyer_confirmed_at)
+                                    <div class="cod-history-item">
+                                        <span>Konfirmasi pembeli</span>
+                                        <strong>
+                                            {{ $order->cod_buyer_confirmed_at->format('d M Y, H:i') }}
+                                        </strong>
+                                    </div>
+                                @endif
+
+                                @if ($order->cod_seller_confirmed_at)
+                                    <div class="cod-history-item">
+                                        <span>Konfirmasi penjual</span>
+                                        <strong>
+                                            {{ $order->cod_seller_confirmed_at->format('d M Y, H:i') }}
+                                        </strong>
+                                    </div>
+                                @endif
+
+                                @if ($order->cod_status === 'rejected')
+                                    <div class="cod-rejection">
+                                        <strong>Alasan penolakan:</strong>
+                                        {{ $order->cod_rejection_reason ?? 'Tidak ada alasan yang diberikan.' }}
+                                    </div>
+                                @endif
+
+                                @if ($order->status === 'completed')
+                                    <div class="cod-completed">
+                                        <span class="material-symbols-outlined">check_circle</span>
+                                        Transaksi COD berhasil diselesaikan.
+                                    </div>
+                                @endif
+
+                            </div>
+
+                        @endif
 
                     </div>
 

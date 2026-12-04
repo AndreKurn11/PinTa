@@ -119,6 +119,11 @@
         .metric strong { display: block; color: var(--primary); font: 800 20px 'Plus Jakarta Sans'; }
         .metric span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
         .campus-foot { color: var(--muted); text-align: center; font-size: 11px; line-height: 1.6; }
+        .campus-card .campus-foot {
+            color: #625b55;
+            font-size: 12px;
+            line-height: 1.7;
+        }
         .section { margin-top: 32px; }
         .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 15px; }
         .section-heading h2 { font: 800 19px 'Plus Jakarta Sans'; letter-spacing: -.4px; }

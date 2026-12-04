@@ -11,12 +11,20 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
+
     ->withMiddleware(function (Middleware $middleware): void {
+
         // Alias middleware RBAC
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
+
+        // Pengecualian CSRF khusus webhook Midtrans.
+        $middleware->validateCsrfTokens(
+            except: ['midtrans/notification']
+        );
     })
+    
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();

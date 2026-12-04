@@ -53,10 +53,23 @@
         <section class="card">
             <h2>Informasi Pengaju</h2>
             <p>{{ $offer->offerer->name }}</p>
-            <p class="barter-note">{{ $offer->message ?: 'Tidak ada pesan.' }}</p>
-            <p class="barter-note">Metode: {{ $offer->checkoutDraft->delivery_method === 'cod' ? 'COD / Bertemu langsung' : 'Pengiriman manual' }}</p>
-            <p class="barter-note">Alamat / titik temu: {{ $offer->checkoutDraft->delivery_address }}</p>
-            <p class="barter-note">{{ $offer->checkoutDraft->notes }}</p>
+            <p class="barter-note"><strong>Metode:</strong> <br> {{ $offer->checkoutDraft->delivery_method === 'cod' ? 'COD / Bertemu langsung' : 'Pengiriman manual' }}</p> <br>
+            <p class="barter-note"><strong> Alamat / titik temu: </strong> <br> {{ $offer->meeting_location ?? '-' }}</p>
+            @if($offer->meeting_date)
+                <p class="barter-note">
+                    <strong>Tanggal pertemuan:</strong>
+                    {{ \Carbon\Carbon::parse($offer->meeting_date)->translatedFormat('d F Y') }}
+                </p>
+            @endif
+
+            @if($offer->meeting_time)
+                <p class="barter-note">
+                    <strong>Jam pertemuan:</strong>
+                    {{ substr((string) $offer->meeting_time, 0, 5) }} WIB
+                </p>
+                <br>
+            @endif
+            <p class="barter-note"><strong>Pesan:</strong> <br> {{ $offer->message ?: 'Tidak ada pesan.' }}</p>
         </section>
     </div>
     <section class="card">

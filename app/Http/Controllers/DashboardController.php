@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Listing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -14,7 +15,28 @@ class DashboardController extends Controller
         $query = Listing::active()
             ->with(['category', 'primaryImage', 'auction']);
 
-        // Hanya tampilkan lelang yang masih menerima penawaran.
+        // ==========================================
+        // SEMBUNYIKAN PRODUK DIRECT YANG SUDAH DIPESAN
+        // ==========================================
+
+        $query->whereNotExists(function ($subquery) {
+            $subquery->selectRaw('1')
+                ->from('orders')
+                ->whereColumn('orders.listing_id', 'listings.id')
+                ->where('orders.order_type', 'direct')
+                ->whereIn('orders.status', [
+                    'awaiting_payment',
+                    'paid',
+                    'shipped',
+                    'delivered',
+                    'completed',
+                ]);
+        });
+
+        // ==========================================
+        // FILTER LELANG YANG MASIH BERLANGSUNG
+        // ==========================================
+
         $now = now();
 
         $query->where(function ($q) use ($now) {
@@ -30,20 +52,20 @@ class DashboardController extends Controller
                             $auction->where('status', 'running')
                                 ->where('start_time', '<=', $now)
                                 ->where('end_time', '>', $now);
-
                         });
-
                 });
-
         });
 
-        // Harga urut harus sama dengan harga yang ditampilkan pada kartu.
+        // Harga urut harus sama dengan harga yang ditampilkan.
         $displayPrice = "CASE WHEN listings.sale_mode = 'auction' THEN
             (SELECT auctions.current_price FROM auctions
             WHERE auctions.listing_id = listings.id LIMIT 1)
             ELSE listings.price END";
 
-        // Pencarian berdasarkan nama dan deskripsi produk
+        // ==========================================
+        // PENCARIAN PRODUK
+        // ==========================================
+
         if ($request->filled('q')) {
             $search = $request->q;
 
@@ -53,7 +75,10 @@ class DashboardController extends Controller
             });
         }
 
-        // Filter mode transaksi
+        // ==========================================
+        // FILTER MODE TRANSAKSI
+        // ==========================================
+
         $allowedModes = ['direct', 'barter', 'auction'];
 
         $saleModes = array_intersect(
@@ -65,7 +90,10 @@ class DashboardController extends Controller
             $query->whereIn('sale_mode', $saleModes);
         }
 
-        // Pengurutan produk
+        // ==========================================
+        // PENGURUTAN PRODUK
+        // ==========================================
+
         switch ($request->input('sort', 'latest')) {
             case 'cheapest':
                 $query->orderByRaw("($displayPrice) IS NULL ASC")

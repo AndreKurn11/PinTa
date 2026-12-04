@@ -28,4 +28,10 @@
     outline: 2px solid #855912;
     outline-offset: 3px;
 }
+
+.bid-row strong {
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
 </style>

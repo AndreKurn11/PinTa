@@ -18,7 +18,7 @@
             <section class="card">
                 @include('buyer.auctions.summary')
                 <div class="actions">
-                    <a class="btn" href="{{ route('auction.mine.show', $auction->id) }}">{{ $auction->result_label === 'Menang' ? 'Lihat Order Kemenangan' : 'Lihat Detail' }}</a>
+                    <a class="btn" href="{{ route('auction.mine.show', $auction->id) }}">{{ $auction->result_label === 'Menang' ? 'Lihat Hasil Kemenangan' : 'Lihat Detail' }}</a>
                     @if(in_array($auction->result_label, ['Tersalip', 'Tawaran tertinggi'], true) && $auction->listing?->status === 'active' && !$auction->listing->trashed())
                         <a class="btn secondary" href="{{ route('products.show', ['listing' => $auction->listing_id,'from' => 'my-auctions']) }}">{{ $auction->result_label === 'Tersalip' ? 'Naikkan Tawaran' : 'Lihat Lelang' }}</a>
                     @endif

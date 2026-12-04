@@ -261,6 +261,108 @@
             .listing-head h2 { font-size: 16px; }
             .sort-select { max-width: 115px; }
         }
+
+        /* ================================
+        PINta CUSTOM PAGINATION
+        ================================ */
+
+        .catalog-pagination {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            margin-top: 30px;
+            padding: 20px 0;
+        }
+
+        .pagination-info {
+            color: #827b75;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .pagination-link,
+        .pagination-number,
+        .pagination-disabled,
+        .pagination-current {
+            min-width: 38px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s ease;
+        }
+
+        .pagination-link,
+        .pagination-number {
+            color: #625b55;
+            background: #fff;
+            border: 1px solid #ebe7e3;
+        }
+
+        .pagination-link {
+            padding: 0 13px;
+            gap: 5px;
+        }
+
+        .pagination-link:hover,
+        .pagination-number:hover {
+            color: var(--primary);
+            border-color: #cda995;
+            background: var(--primary-soft);
+        }
+
+        .pagination-current {
+            color: #fff;
+            background: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .pagination-disabled {
+            color: #c5bfba;
+            background: #f1efed;
+            border: 1px solid #ebe7e3;
+            cursor: not-allowed;
+        }
+
+        .pagination-arrow {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .pagination-controls {
+                gap: 5px;
+            }
+
+            .pagination-link,
+            .pagination-number,
+            .pagination-disabled,
+            .pagination-current {
+                min-width: 34px;
+                height: 34px;
+                font-size: 12px;
+            }
+
+            .pagination-link {
+                padding: 0 9px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -578,9 +680,87 @@
                             @endforelse
                         </div>
 
-                        <div style="margin-top:25px;">
-                            {{ $products->links() }}
-                        </div>
+                        @if ($products->hasPages())
+                            <div class="catalog-pagination">
+
+                                <div class="pagination-info">
+                                    Menampilkan
+                                    <strong>{{ $products->firstItem() }}</strong>
+                                    sampai
+                                    <strong>{{ $products->lastItem() }}</strong>
+                                    dari
+                                    <strong>{{ $products->total() }}</strong>
+                                    produk
+                                </div>
+
+                                <nav class="pagination-controls" aria-label="Navigasi halaman">
+
+                                    {{-- Tombol sebelumnya --}}
+                                    @if ($products->onFirstPage())
+                                        <span class="pagination-disabled">
+                                            <svg class="pagination-arrow" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor"
+                                                stroke-width="2.5" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path d="m15 18-6-6 6-6"/>
+                                            </svg>
+                                            Sebelumnya
+                                        </span>
+                                    @else
+                                        <a href="{{ $products->previousPageUrl() }}"
+                                        class="pagination-link">
+                                            <svg class="pagination-arrow" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor"
+                                                stroke-width="2.5" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path d="m15 18-6-6 6-6"/>
+                                            </svg>
+                                            Sebelumnya
+                                        </a>
+                                    @endif
+
+                                    {{-- Nomor halaman --}}
+                                    @foreach ($products->getUrlRange(1, $products->lastPage()) as $page => $url)
+
+                                        @if ($page == $products->currentPage())
+                                            <span class="pagination-current">
+                                                {{ $page }}
+                                            </span>
+                                        @else
+                                            <a href="{{ $url }}" class="pagination-number">
+                                                {{ $page }}
+                                            </a>
+                                        @endif
+
+                                    @endforeach
+
+                                    {{-- Tombol selanjutnya --}}
+                                    @if ($products->hasMorePages())
+                                        <a href="{{ $products->nextPageUrl() }}"
+                                        class="pagination-link">
+                                            Selanjutnya
+                                            <svg class="pagination-arrow" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor"
+                                                stroke-width="2.5" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path d="m9 18 6-6-6-6"/>
+                                            </svg>
+                                        </a>
+                                    @else
+                                        <span class="pagination-disabled">
+                                            Selanjutnya
+                                            <svg class="pagination-arrow" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor"
+                                                stroke-width="2.5" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path d="m9 18 6-6-6-6"/>
+                                            </svg>
+                                        </span>
+                                    @endif
+
+                                </nav>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </form>

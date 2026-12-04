@@ -75,6 +75,28 @@ class DashboardController extends Controller
             });
         }
 
+
+        // Filter kategori produk
+        $allowedCategories = [
+            'buku',
+            'elektronik',
+            'pakaian',
+            'sepatu',
+            'furnitur-kos',
+            'lainnya',
+        ];
+
+        $selectedCategories = array_values(array_intersect(
+            (array) $request->input('category', []),
+            $allowedCategories
+        ));
+
+        if (!empty($selectedCategories)) {
+            $query->whereHas('category', function ($categoryQuery) use ($selectedCategories) {
+                $categoryQuery->whereIn('slug', $selectedCategories);
+            });
+        }
+
         // ==========================================
         // FILTER MODE TRANSAKSI
         // ==========================================

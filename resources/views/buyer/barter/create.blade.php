@@ -166,6 +166,82 @@
         .offer-panel .offer-item { border:1px solid var(--line); border-radius:12px; padding:14px; margin:12px 0; }
         .offer-panel .offer-item p { white-space:pre-wrap; overflow-wrap:anywhere; }
         @media(max-width:768px) { .offer-panel { margin:14px 12px; padding:16px; } }
+        .offer-type-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: white;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .offer-type-option:has(input:checked) {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .offer-type-option input {
+            margin-top: 4px;
+            accent-color: var(--primary);
+        }
+
+        .offer-type-option strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .offer-type-option small {
+            display: block;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .schedule-grid .full {
+            grid-column: 1 / -1;
+        }
+
+        .offer-panel input[type="text"],
+        .offer-panel input[type="number"],
+        .offer-panel input[type="date"],
+        .offer-panel input[type="time"],
+        .offer-panel textarea,
+        .offer-panel select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: white;
+            color: var(--text);
+            outline: none;
+            margin-bottom: 14px;
+        }
+
+        .offer-panel input:focus,
+        .offer-panel textarea:focus,
+        .offer-panel select:focus {
+            border-color: var(--primary);
+        }
+
+        @media(max-width: 600px) {
+            .schedule-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .schedule-grid .full {
+                grid-column: auto;
+            }
+        }
     </style>
 </head>
 <body>
@@ -192,7 +268,10 @@
     <form method="POST" action="{{ route('barter.offers.store', $draft->id) }}" enctype="multipart/form-data">
         @csrf
         <h2>Pilih Barang Milikmu untuk Ditukar</h2>
-        @foreach (['listing'=>'Barang dari etalase saya','manual'=>'Barang baru (belum dipublikasikan)','cash'=>'Tawaran uang saja'] as $value=>$label)
+        @foreach ([
+            'listing' => 'Barang dari etalase saya',
+            'manual' => 'Barang baru (belum dipublikasikan)'
+        ] as $value => $label)
             <label class="choice"><input type="radio" name="source" value="{{ $value }}" @checked($source === $value) @disabled($value === 'listing' && $ownedListings->isEmpty())><span>{{ $label }}</span></label>
         @endforeach
         <div id="listing-fields" @if($source !== 'listing') hidden @endif>
@@ -213,9 +292,125 @@
             <label class="field" for="estimated_value">Estimasi nilai (Rp, opsional)</label><input id="estimated_value" name="estimated_value" type="number" min="0" max="9999999999" step="1" value="{{ old('estimated_value') }}">
             <label class="field" for="photo">Foto barang (maksimal 4 MB)</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><p class="checkout-note">Foto harus dipilih ulang jika validasi gagal.</p>
         </div>
-        <h2>Tambahan Uang</h2>
+        <h2>Jenis Kesepakatan Barter</h2>
+        @php
+            $offerType = old('offer_type', 'item');
+        @endphp
+
+        <label class="offer-type-option">
+            <input
+                type="radio"
+                name="offer_type"
+                value="item"
+                @checked($offerType === 'item')
+                required
+            >
+
+            <span>
+                <strong>Tukar barang saja</strong>
+                <small>
+                    Kamu menukar barang milikmu dengan barang penjual tanpa tambahan uang.
+                </small>
+            </span>
+        </label>
+
+        <label class="offer-type-option">
+            <input
+                type="radio"
+                name="offer_type"
+                value="mixed"
+                @checked($offerType === 'mixed')
+            >
+
+            <span>
+                <strong>Tukar barang + tambah uang</strong>
+                <small>
+                    Kamu menukar barang sekaligus memberikan tambahan uang sesuai kesepakatan.
+                </small>
+            </span>
+        </label>
+
+        <div id="cash-fields" @if($offerType !== 'mixed') hidden @endif>
+            <label class="field" for="cash_amount">
+                Nominal tambahan uang (Rp)
+            </label>
+
+            <input
+                id="cash_amount"
+                name="cash_amount"
+                type="number"
+                min="1"
+                max="9999999999"
+                step="1"
+                value="{{ old('cash_amount', 20000) }}"
+            >
+        </div>
+
+        <input
+            type="hidden"
+            id="cash_amount_hidden"
+            name="cash_amount"
+            value="0"
+            @if($offerType === 'mixed') disabled @endif
+        >
         <label class="field" for="cash_amount">Nominal (Rp)</label><input id="cash_amount" name="cash_amount" type="number" min="0" max="9999999999" step="1" required value="{{ old('cash_amount',0) }}">
         <p class="checkout-note">Isi 0 untuk barter murni. Nominal ini merupakan tawaran, bukan tagihan.</p>
+
+        <h2>Lokasi & Jadwal Pertemuan</h2>
+        <div class="info-box">
+            <strong>Tentukan rencana pertemuan</strong>
+            <p>
+                Pilih lokasi yang disepakati untuk bertemu langsung.
+                Jadwal ini akan dikirim kepada penjual untuk ditinjau.
+            </p>
+        </div>
+
+        <div class="schedule-grid">
+            <div class="full">
+                <label class="field" for="meeting_location">
+                    Lokasi pertemuan
+                </label>
+
+                <input
+                    type="text"
+                    id="meeting_location"
+                    name="meeting_location"
+                    maxlength="255"
+                    placeholder="Contoh: Perpustakaan kampus"
+                    value="{{ old('meeting_location') }}"
+                    required
+                >
+            </div>
+
+            <div>
+                <label class="field" for="meeting_date">
+                    Tanggal pertemuan
+                </label>
+
+                <input
+                    type="date"
+                    id="meeting_date"
+                    name="meeting_date"
+                    min="{{ now()->toDateString() }}"
+                    value="{{ old('meeting_date') }}"
+                    required
+                >
+            </div>
+
+            <div>
+                <label class="field" for="meeting_time">
+                    Waktu pertemuan
+                </label>
+
+                <input
+                    type="time"
+                    id="meeting_time"
+                    name="meeting_time"
+                    value="{{ old('meeting_time') }}"
+                    required
+                >
+            </div>
+        </div>
         <label class="field" for="message">Catatan untuk pemilik</label><textarea id="message" name="message" rows="3" maxlength="2000" placeholder="Jelaskan kondisi barang dan rencana serah terima...">{{ old('message') }}</textarea>
         <div class="info-box"><strong>Ringkasan Checkout</strong><p>{{ $draft->delivery_method === 'cod' ? 'COD' : 'Pengiriman manual' }} · {{ $draft->delivery_address }}</p><p>Draft berlaku hingga {{ $draft->expires_at->timezone('Asia/Jakarta')->format('H:i') }} WIB.</p></div>
         <label class="choice"><input name="agreement" type="checkbox" value="1" required @checked(old('agreement'))><span>Saya menyatakan barang yang ditawarkan milik saya dan informasi yang diberikan benar.</span></label>
@@ -224,18 +419,56 @@
 </main>
 <script>
     function updateSource() {
-        const source = document.querySelector('input[name="source"]:checked')?.value;
-        ['listing','manual'].forEach(type => {
-            const section = document.getElementById(type+'-fields');
+        const source = document.querySelector(
+            'input[name="source"]:checked'
+        )?.value;
+
+        ['listing', 'manual'].forEach(type => {
+            const section = document.getElementById(type + '-fields');
+
             section.hidden = source !== type;
-            section.querySelectorAll('input, select, textarea').forEach(field => field.disabled = section.hidden);
+
+            section.querySelectorAll('input, select, textarea').forEach(field => {
+                field.disabled = section.hidden;
+            });
         });
-        document.getElementById('item_name').required = source === 'manual';
-        document.getElementById('photo').required = source === 'manual';
-        document.getElementById('cash_amount').min = source === 'cash' ? '1' : '0';
+
+        document.getElementById('item_name').required =
+            source === 'manual';
+
+        document.getElementById('photo').required =
+            source === 'manual';
     }
-    document.querySelectorAll('input[name="source"]').forEach(radio => radio.addEventListener('change', updateSource));
+
+    function updateOfferType() {
+        const offerType = document.querySelector(
+            'input[name="offer_type"]:checked'
+        )?.value;
+
+        const cashFields = document.getElementById('cash-fields');
+        const cashInput = document.getElementById('cash_amount');
+        const hiddenCash = document.getElementById('cash_amount_hidden');
+
+        const isMixed = offerType === 'mixed';
+
+        cashFields.hidden = !isMixed;
+
+        cashInput.disabled = !isMixed;
+        cashInput.required = isMixed;
+
+        hiddenCash.disabled = isMixed;
+    }
+
+    document.querySelectorAll('input[name="source"]').forEach(radio => {
+        radio.addEventListener('change', updateSource);
+    });
+
+    document.querySelectorAll('input[name="offer_type"]').forEach(radio => {
+        radio.addEventListener('change', updateOfferType);
+    });
+
     updateSource();
+    updateOfferType();
 </script>
 </body>
 </html>

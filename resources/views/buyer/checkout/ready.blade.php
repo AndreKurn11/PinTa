@@ -162,9 +162,15 @@
             <h1>Checkout berhasil disimpan</h1>
             <p class="checkout-note">Draft #{{ $draft->id }} · Berlaku hingga {{ $draft->expires_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</p>
             <div class="summary-row"><span>Produk</span><strong>{{ $product->title }}</strong></div>
-            <div class="summary-row"><span>Metode</span><strong>{{ $draft->delivery_method === 'cod' ? 'COD' : 'Pengiriman manual' }}</strong></div>
+            <div class="summary-row">
+                <span>Metode serah terima</span>
+                <strong>COD / Bertemu langsung</strong>
+            </div>
             <div class="summary-row"><span>Alamat / titik temu</span><strong>{{ $draft->delivery_address }}</strong></div>
-            <p class="checkout-note">Draft belum menjadi penawaran. Lanjutkan untuk memilih barang tukar dan tambahan uang.</p>
+            <p class="checkout-note">
+                Draft belum menjadi penawaran. Lanjutkan untuk memilih barang yang
+                ditawarkan, tambahan uang, serta lokasi dan waktu pertemuan.
+            </p>
             <a class="btn btn-barter" href="{{ route('barter.offers.create', $draft->id) }}">Lanjut Pengajuan Barter</a>
             <a class="btn btn-outline" href="{{ route('barter.checkout.create', $product->id) }}">Ubah Checkout</a>
         </section>

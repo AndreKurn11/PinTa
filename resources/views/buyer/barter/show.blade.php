@@ -179,7 +179,7 @@
     <h1>Detail Penawaran #{{ $offer->id }}</h1>
     @if(session('success'))<div class="info-box" role="status">{{ session('success') }}</div>@endif
     <div class="summary-row"><span>Produk tujuan</span><strong>{{ $offer->listing?->title }}</strong></div>
-    <div class="summary-row"><span>Jenis tawaran</span><strong>{{ ['item'=>'Barter murni','mixed'=>'Tukar tambah','cash'=>'Tunai'][$offer->offer_type] }}</strong></div>
+    <div class="summary-row"><span>Jenis tawaran</span><strong>{{ ['item' => 'Tukar barang saja', 'mixed' => 'Tukar barang + tambah uang',][$offer->offer_type] }}</strong></div>
     @foreach($offer->items as $item)
         <div class="offer-item checkout-product">
             @if($item->image_path)<img class="item-photo" src="{{ route('barter.offers.photo',[$offer->id,$item->id]) }}" alt="{{ $item->item_name }}">@endif
@@ -187,6 +187,32 @@
         </div>
     @endforeach
     <div class="summary-row"><span>Uang yang ditawarkan</span><strong>Rp {{ number_format($offer->cash_amount,0,',','.') }}</strong></div>
+        <div class="offer-item">
+        <strong>Jadwal Pertemuan</strong>
+
+        <div>
+            <span>Lokasi pertemuan</span>
+            <strong>{{ $offer->meeting_location ?? '-' }}</strong>
+        </div>
+
+        <div>
+            <span>Tanggal pertemuan</span>
+            <strong>
+                {{ $offer->meeting_date
+                    ? $offer->meeting_date->locale('id')->translatedFormat('l, d F Y')
+                    : '-' }}
+            </strong>
+        </div>
+
+        <div>
+            <span>Waktu pertemuan</span>
+            <strong>
+                {{ $offer->meeting_time
+                    ? \Carbon\Carbon::parse($offer->meeting_time)->format('H:i').' WIB'
+                    : '-' }}
+            </strong>
+        </div>
+    </div>
     <div class="summary-row"><span>Metode serah terima</span><strong>{{ $offer->checkoutDraft->delivery_method === 'cod' ? 'COD' : 'Pengiriman manual' }}</strong></div>
     <div class="offer-item"><strong>Catatan</strong><p>{{ $offer->message ?? 'Tidak ada catatan' }}</p></div>
     @if($offer->status === 'pending')<p class="checkout-note">Menunggu keputusan pemilik barang. Belum ada pesanan atau pembayaran.</p>@endif

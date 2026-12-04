@@ -648,6 +648,21 @@
             </div>
         </div>
 
+        @if(request()->filled('order'))
+
+            <p>
+
+                <a class="btn-primary"
+                href="{{ route('orders.index') }}">
+
+                    Lihat Semua Pesanan
+
+                </a>
+
+            </p>
+
+        @endif
+
         {{-- Daftar Pesanan --}}
         @forelse ($orders as $order)
 
@@ -776,6 +791,22 @@
                         </div>
 
                     </div>
+
+
+                    @if($order->order_type === 'auction' && $order->auction_id)
+
+                        <div class="order-footer">
+
+                            <a class="btn-primary"
+                            href="{{ route('auction.mine.order', $order->auction_id) }}">
+
+                                Detail Pesanan Kemenangan
+
+                            </a>
+
+                        </div>
+
+                    @endif
 
                     {{-- Footer Card --}}
                     <div class="order-footer">

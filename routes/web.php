@@ -187,10 +187,15 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         'show'
     ])
         ->whereNumber('auction')
-        ->name('auction.mine.show')
-        ->whereNumber('offer')
-        ->whereNumber('item')
-        ->name('barter.offers.photo');
+        ->name('auction.mine.show');
+    
+    
+    Route::get('/my-auctions/{auction}/order', [
+        MyAuctionController::class, 'order'
+    ])
+        ->whereNumber('auction')
+        ->name('auction.mine.order');
+
 
     // ==========================================
     // DIRECT CHECKOUT ROUTES

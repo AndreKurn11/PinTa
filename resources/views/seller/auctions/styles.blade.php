@@ -20,4 +20,20 @@
     .auction-table th{color:var(--muted)}
     .auction-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;font-size:12px}
     @media(max-width:680px){.auction-row{grid-template-columns:60px minmax(0,1fr)}.auction-photo{width:60px;height:60px}.auction-row>.btn{grid-column:2;justify-self:start}}
+    .auction-success {
+        padding: 14px 16px;
+        margin-bottom: 16px;
+        border-radius: 12px;
+        background: #e9f5ed;
+        color: #247a50;
+        border: 1px solid #b7dfc8;
+    }
+    .auction-tag.ended {
+        background: #fff0ef;
+        color: #9d2929;
+    }
+    .auction-table th,
+    .auction-table td {
+        vertical-align: middle;
+    }
 </style>

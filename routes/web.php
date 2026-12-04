@@ -192,6 +192,7 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         'show'
     ])
         ->whereNumber('auction')
+<<<<<<< HEAD
         ->name('auction.mine.show')
         ->whereNumber('offer')
         ->whereNumber('item')
@@ -199,6 +200,20 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
 <<<<<<< HEAD
 >>>>>>> 8a57ac3 (fitur: menambahkan fungsionalitas pengaturan akun dengan pembaruan profil dan unggah avatar)
 =======
+=======
+        ->name('auction.mine.show');
+<<<<<<< HEAD
+>>>>>>> 7619654 (Penyesuaian tampilan lelang tahap 1/5)
+=======
+    
+    
+    Route::get('/my-auctions/{auction}/order', [
+        MyAuctionController::class, 'order'
+    ])
+        ->whereNumber('auction')
+        ->name('auction.mine.order');
+
+>>>>>>> bffcb5e (final revisi dari modul lelang yang sudah disesuaikan 4/4)
 
     // ==========================================
     // DIRECT CHECKOUT ROUTES

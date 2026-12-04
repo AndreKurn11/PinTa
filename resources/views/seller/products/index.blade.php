@@ -177,8 +177,19 @@
                             </td>
                             
                             {{-- AKSI PRODUK --}}
-                            <td style="padding:12px;">
-
+                            <td style="padding:12px;">                        
+                                @if($listing->sale_mode === 'auction' || $listing->auction)
+                                    @if($listing->auction && $listing->sale_mode === 'auction')
+                                        <a class="btn"
+                                        href="{{ route('seller.auctions.show', $listing->auction->id) }}">
+                                            Kelola Lelang
+                                        </a>
+                                    @else
+                                        <small>
+                                            Konfigurasi lelang tidak konsisten; hubungi admin.
+                                        </small>
+                                    @endif
+                                @else
                                 <a href="{{ route('seller.products.edit', $listing->id) }}"
                                 class="btn"
                                 style="display:inline-flex;align-items:center;gap:6px;
@@ -217,7 +228,7 @@
                                         Hapus
                                     </button>
                                 </form>
-
+                                @endif
                             </td>
 
                             {{-- STATUS --}}

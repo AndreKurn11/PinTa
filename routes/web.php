@@ -20,6 +20,16 @@ use App\Http\Controllers\Buyer\BarterCheckoutController;
 use App\Http\Controllers\Buyer\BarterOfferController;
 use App\Http\Controllers\Seller\SellerBarterController;
 use App\Http\Controllers\BarterHandoverController;
+<<<<<<< HEAD
+=======
+use App\Http\Controllers\Buyer\BidController;
+use App\Http\Controllers\Seller\SellerAuctionController;
+use App\Http\Controllers\Buyer\MyAuctionController;
+use App\Http\Controllers\Buyer\OrderController;
+use App\Http\Controllers\Seller\SellerDirectOrderController;
+use App\Http\Controllers\MidtransNotificationController;
+
+>>>>>>> 06fa65f (Tahap 2 & 3 penyesuaian alur direct)
 
 // ==========================================
 // PUBLIC ROUTES
@@ -32,6 +42,10 @@ Route::get('/products/{listing}', [ProductController::class, 'show'])
     ->whereNumber('listing')
     ->name('products.show');
 
+Route::post('/midtrans/notification', [
+    MidtransNotificationController::class,
+    'handle'
+])->name('midtrans.notification');
 
 // ==========================================
 // GUEST ROUTES
@@ -65,6 +79,13 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
 
     Route::get('/orders', [OrderController::class, 'index'])
         ->name('orders.index');
+
+    Route::post('/orders/{order}/cod/confirm-received', [
+        OrderController::class,
+        'confirmCodReceived'
+    ])
+        ->whereNumber('order')
+        ->name('orders.cod.confirm-received');
 
     // Pendaftaran menjadi penjual
     Route::get('/seller/register', [SellerRegistrationController::class, 'create'])
@@ -206,9 +227,13 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('listing')
         ->name('direct.checkout.create');
 <<<<<<< HEAD
+<<<<<<< HEAD
 >>>>>>> 862297c (halaman checkout untuk pembelian tipe direct)
 =======
         
+=======
+
+>>>>>>> 06fa65f (Tahap 2 & 3 penyesuaian alur direct)
     // Menyimpan pesanan Direct.
     Route::post('/checkout/direct/{listing}', [
         DirectCheckoutController::class,
@@ -264,6 +289,35 @@ Route::middleware(['auth', 'role:penjual'])
         // Dashboard Penjual
         Route::get('/dashboard', [SellerDashboardController::class, 'index'])
             ->name('dashboard');
+
+        // Daftar pengajuan COD.
+        Route::get('/direct-orders', [
+            SellerDirectOrderController::class,
+            'index'
+        ])->name('direct-orders.index');
+
+        // Menyetujui pengajuan COD.
+        Route::post('/direct-orders/{order}/approve', [
+            SellerDirectOrderController::class,
+            'approve'
+        ])
+            ->whereNumber('order')
+            ->name('direct-orders.approve');
+
+        // Menolak pengajuan COD.
+        Route::post('/direct-orders/{order}/reject', [
+            SellerDirectOrderController::class,
+            'reject'
+        ])
+            ->whereNumber('order')
+            ->name('direct-orders.reject');
+
+        Route::post('/direct-orders/{order}/confirm-payment-received', [
+            SellerDirectOrderController::class,
+            'confirmCodPaymentReceived'
+        ])
+            ->whereNumber('order')
+            ->name('direct-orders.confirm-payment-received');
 
         // Katalog Produk
         Route::get('/products', [SellerProductController::class, 'index'])

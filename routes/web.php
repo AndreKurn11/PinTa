@@ -181,7 +181,18 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
 =======
 =======
         ->name('auction.mine.show');
+<<<<<<< HEAD
 >>>>>>> 7619654 (Penyesuaian tampilan lelang tahap 1/5)
+=======
+    
+    
+    Route::get('/my-auctions/{auction}/order', [
+        MyAuctionController::class, 'order'
+    ])
+        ->whereNumber('auction')
+        ->name('auction.mine.order');
+
+>>>>>>> bffcb5e (final revisi dari modul lelang yang sudah disesuaikan 4/4)
 
     // ==========================================
     // DIRECT CHECKOUT ROUTES

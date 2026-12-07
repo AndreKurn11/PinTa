@@ -720,7 +720,22 @@
             }
           
         }
-    </style>
+    
+.pinta-logo{display:block;width:auto;height:62px;max-width:150px;object-fit:contain;flex:0 0 auto}
+.brand:has(.pinta-logo),.seller-brand:has(.pinta-logo){display:flex;align-items:center;min-width:0}
+@media(max-width:680px){.pinta-logo{height:54px;max-width:112px}}
+
+
+header.topbar,header.admin-topbar,header.seller-navbar,header.checkout-header,header.header{
+    background-color:rgba(255,253,250,.97);
+    border-bottom-color:#e9e3d9;
+    box-shadow:0 5px 20px rgba(61,38,0,.045);
+}
+header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,header.checkout-header a:hover,header.header a:hover{
+    color:#648575;
+}
+
+</style>
 </head>
 
 <body>
@@ -729,16 +744,7 @@
     <header class="topbar">
         <div class="nav-inner">
 
-            <a href="{{ route('dashboard') }}" class="brand">
-                <div class="brand-mark">
-                    <span class="material-symbols-outlined">swap_horizontal_circle</span>
-                </div>
-
-                <div>
-                    <div class="brand-name">PINTA</div>
-                    <p class="brand-sub">Pindah Tangan Mahasiswa</p>
-                </div>
-            </a>
+            <a href="{{ route('dashboard') }}" class="brand" aria-label="PinTa - Beranda"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa - Pindah Tangan" class="pinta-logo"></a>
 
             <a href="{{ route('dashboard') }}" class="back-link">
                 <span class="material-symbols-outlined">arrow_back</span>

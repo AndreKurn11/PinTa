@@ -166,11 +166,25 @@
         .offer-panel .offer-item { border:1px solid var(--line); border-radius:12px; padding:14px; margin:12px 0; }
         .offer-panel .offer-item p { white-space:pre-wrap; overflow-wrap:anywhere; }
         @media(max-width:768px) { .offer-panel { margin:14px 12px; padding:16px; } }
-    </style>
+    .pinta-brand{display:flex;align-items:center;text-decoration:none}
+.pinta-brand .pinta-logo{height:58px;width:auto;max-width:112px;object-fit:contain}
+@media(max-width:600px){.pinta-brand .pinta-logo{height:48px;max-width:92px}}
+
+
+header.topbar,header.admin-topbar,header.seller-navbar,header.checkout-header,header.header{
+    background-color:rgba(255,253,250,.97);
+    border-bottom-color:#e9e3d9;
+    box-shadow:0 5px 20px rgba(61,38,0,.045);
+}
+header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,header.checkout-header a:hover,header.header a:hover{
+    color:#648575;
+}
+
+</style>
 </head>
 <body>
 <header class="checkout-header">
-    <a href="{{ route('dashboard') }}" class="brand-name">PINTA</a>
+    <a href="{{ route('dashboard') }}" class="brand pinta-brand" aria-label="PinTa - Beranda"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa - Pindah Tangan" class="pinta-logo"></a>
     <div class="steps"><span>1. Detail Produk</span><span>2. Checkout</span><span class="step-active">3. Pengajuan Barter</span></div>
     <a href="{{ route('barter.offers.index') }}" class="nav-link">Penawaran Saya</a>
 </header>

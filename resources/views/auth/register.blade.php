@@ -61,11 +61,29 @@
     .bottom strong{color:#4e4842}
     @media(max-width:900px){.auth-shell{grid-template-columns:1fr;max-width:680px;min-height:auto;padding:20px 18px}.showcase{min-height:auto;padding:25px;border-radius:18px}.showcase-copy{margin:25px 0 18px}.showcase h1{font-size:30px}.visual{display:none}.showcase-foot{margin-top:5px}.auth-side{padding:0}.auth-card{max-width:none}.topbar{padding:0 18px}.portal-tag{display:none}.bottom{padding:14px 18px;flex-wrap:wrap}}
     @media(max-width:520px){.topbar{height:60px}.online{font-size:0;padding:9px}.online i{margin:0}.auth-shell{padding:14px 12px 24px;gap:14px}.showcase{padding:21px}.showcase h1{font-size:26px}.showcase-copy p{font-size:12px}.showcase-foot{font-size:9px}.auth-card{padding:23px 18px;border-radius:17px}.auth-card h2{font-size:21px}.bottom{justify-content:center;text-align:center}}
+
+.auth-logo{display:block;width:112px;height:178px;object-fit:contain;object-position:left center}
+@media(max-width:520px){.auth-logo{width:90px;height:145px}}
+
+.auth-nav-logo{height:52px;width:auto;max-width:66px;object-fit:contain;vertical-align:middle}
+.auth-back-link{display:flex;align-items:center;gap:12px}
+@media(max-width:520px){.auth-nav-logo{height:46px;max-width:58px}.auth-back-link{gap:8px}}
+
+
+header.topbar,header.admin-topbar,header.seller-navbar,header.checkout-header,header.header{
+    background-color:rgba(255,253,250,.97);
+    border-bottom-color:#e9e3d9;
+    box-shadow:0 5px 20px rgba(61,38,0,.045);
+}
+header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,header.checkout-header a:hover,header.header a:hover{
+    color:#648575;
+}
+
 </style>
 </head>
 <body>
     <header class="topbar">
-        <a href="{{ route('dashboard') }}" class="back-link"><span>←</span> Kembali ke Pasar PINTA</a>
+        <a href="{{ route('dashboard') }}" class="back-link auth-back-link"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa" class="auth-nav-logo"><span>← Kembali ke Pasar PINTA</span></a>
         <span class="portal-tag">✦ &nbsp; Portal Autentikasi Mahasiswa Jambi</span>
         <span class="online"><i></i> Portal aktif</span>
     </header>
@@ -73,10 +91,7 @@
     <main class="auth-shell">
         <section class="showcase">
             <div>
-                <a href="{{ route('dashboard') }}" class="brand">
-                    <div class="brand-mark">P</div>
-                    <div><div class="brand-name">PINTA</div><div class="brand-sub">Pindah Tangan Mahasiswa Jambi</div></div>
-                </a>
+                <a href="{{ route('dashboard') }}" class="brand" aria-label="PinTa - Beranda"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa - Pindah Tangan Mahasiswa" class="auth-logo"></a>
                 <div class="showcase-copy">
                     <span class="eyebrow">✦ &nbsp; Komunitas Kampus Terpercaya</span>
                     <h1>Beri Nilai Baru pada Barang Bekasmu.</h1>

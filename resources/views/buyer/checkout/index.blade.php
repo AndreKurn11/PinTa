@@ -149,13 +149,27 @@
         .checkout-note { color:#827b75; font-size:13px; line-height:1.6; }
         .error-box { background:#fff0ef; color:#a32323; padding:14px; border-radius:10px; margin-bottom:16px; }
         @media(max-width:768px) { .checkout-grid { grid-template-columns:1fr; gap:0; } .checkout-wrap { padding:0 12px 24px; } }
-    </style>
+    .pinta-brand{display:flex;align-items:center;text-decoration:none}
+.pinta-brand .pinta-logo{height:58px;width:auto;max-width:112px;object-fit:contain}
+@media(max-width:600px){.pinta-brand .pinta-logo{height:48px;max-width:92px}}
+
+
+header.topbar,header.admin-topbar,header.seller-navbar,header.checkout-header,header.header{
+    background-color:rgba(255,253,250,.97);
+    border-bottom-color:#e9e3d9;
+    box-shadow:0 5px 20px rgba(61,38,0,.045);
+}
+header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,header.checkout-header a:hover,header.header a:hover{
+    color:#648575;
+}
+
+</style>
 </head>
 <body>
     <header class="checkout-header">
         <a href="{{ route('products.show', $product->id) }}" class="nav-link">← Kembali ke Detail</a>
         <div class="steps"><span>1. Detail Produk</span><span class="step-active">2. Checkout</span><span>3. Pengajuan Barter</span></div>
-        <a href="{{ route('dashboard') }}" class="brand-name">PINTA</a>
+        <a href="{{ route('dashboard') }}" class="brand pinta-brand" aria-label="PinTa - Beranda"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa - Pindah Tangan" class="pinta-logo"></a>
     </header>
     <main class="checkout-wrap">
         <p class="breadcrumb">Beranda / Detail Produk / Checkout Barter</p>

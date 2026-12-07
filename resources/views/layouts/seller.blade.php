@@ -91,16 +91,28 @@
             .stat-icon{grid-row:1/4;margin:0}.stat-card h3,.stat-card h2,.stat-card p{grid-column:2}
             .store-details{grid-template-columns:1fr}
         }
-    </style>
+    
+.pinta-logo{display:block;width:auto;height:62px;max-width:150px;object-fit:contain;flex:0 0 auto}
+.brand:has(.pinta-logo),.seller-brand:has(.pinta-logo){display:flex;align-items:center;min-width:0}
+@media(max-width:680px){.pinta-logo{height:54px;max-width:112px}}
+
+
+header.topbar,header.admin-topbar,header.seller-navbar,header.checkout-header,header.header{
+    background-color:rgba(255,253,250,.97);
+    border-bottom-color:#e9e3d9;
+    box-shadow:0 5px 20px rgba(61,38,0,.045);
+}
+header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,header.checkout-header a:hover,header.header a:hover{
+    color:#648575;
+}
+
+</style>
     @yield('styles')
 </head>
 <body>
 <header class="seller-navbar">
     <div class="navbar-inner">
-        <a class="seller-brand" href="{{ route('seller.dashboard') }}">
-            <span class="brand-mark"><span class="material-symbols-outlined">storefront</span></span>
-            <span><span class="brand-title">PinTa Seller Center</span><span class="brand-subtitle">Ruang pengelolaan tokomu</span></span>
-        </a>
+        <a class="seller-brand" href="{{ route('seller.dashboard') }}" aria-label="PinTa Seller Center"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa Seller Center" class="pinta-logo"></a>
         <div class="navbar-actions">
             <a href="{{ route('account.edit') }}" class="market-link">
                 <span class="material-symbols-outlined" style="font-size:17px">

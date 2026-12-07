@@ -25,15 +25,9 @@ class UserSeeder extends Seeder
         DB::transaction(function () {
 
             // 1. Mengambil role dari database.
-            $adminRole = Role::where('name', 'admin')
-                ->firstOrFail();
-
-            $buyerRole = Role::where('name', 'pembeli')
-                ->firstOrFail();
-
-            $sellerRole = Role::where('name', 'penjual')
-                ->firstOrFail();
-
+            $adminRole = Role::where('name', 'admin')->firstOrFail();
+            $buyerRole = Role::where('name', 'pembeli')->firstOrFail();
+            $sellerRole = Role::where('name', 'penjual')->firstOrFail();
 
             // ==========================================
             // AKUN ADMIN
@@ -50,11 +44,16 @@ class UserSeeder extends Seeder
                 ]
             );
 
-            // Memberikan role admin.
+            // Akun dummy otomatis terverifikasi email.
+            if (!$admin->hasVerifiedEmail()) {
+                $admin->forceFill([
+                    'email_verified_at' => now(),
+                ])->save();
+            }
+
             $admin->roles()->syncWithoutDetaching([
                 $adminRole->id,
             ]);
-
 
             // ==========================================
             // AKUN PENJUAL
@@ -75,12 +74,17 @@ class UserSeeder extends Seeder
                 ]
             );
 
+            if (!$seller->hasVerifiedEmail()) {
+                $seller->forceFill([
+                    'email_verified_at' => now(),
+                ])->save();
+            }
+
             // Penjual juga memiliki hak akses pembeli.
             $seller->roles()->syncWithoutDetaching([
                 $buyerRole->id,
                 $sellerRole->id,
             ]);
-
 
             // ==========================================
             // DATA TOKO PENJUAL
@@ -97,7 +101,6 @@ class UserSeeder extends Seeder
                     'status' => 'active',
                 ]
             );
-
 
             // ==========================================
             // RIWAYAT PENDAFTARAN PENJUAL
@@ -119,7 +122,6 @@ class UserSeeder extends Seeder
                 ]
             );
 
-
             // ==========================================
             // AKUN PEMBELI PERTAMA
             // ==========================================
@@ -139,11 +141,15 @@ class UserSeeder extends Seeder
                 ]
             );
 
-            // Memberikan role pembeli.
+            if (!$buyer->hasVerifiedEmail()) {
+                $buyer->forceFill([
+                    'email_verified_at' => now(),
+                ])->save();
+            }
+
             $buyer->roles()->syncWithoutDetaching([
                 $buyerRole->id,
             ]);
-
 
             // ==========================================
             // AKUN PEMBELI KEDUA
@@ -164,11 +170,15 @@ class UserSeeder extends Seeder
                 ]
             );
 
-            // Memberikan role pembeli.
+            if (!$secondBuyer->hasVerifiedEmail()) {
+                $secondBuyer->forceFill([
+                    'email_verified_at' => now(),
+                ])->save();
+            }
+
             $secondBuyer->roles()->syncWithoutDetaching([
                 $buyerRole->id,
             ]);
-
         });
     }
 }

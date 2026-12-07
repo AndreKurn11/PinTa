@@ -63,25 +63,25 @@
                 <div class="form-grid">
                     <div class="field" style="grid-column:1/-1">
                         <label for="store_name">Nama Toko</label>
-                        <input type="text" id="store_name" name="store_name" value="{{ old('store_name', $registration->store_name ?? '') }}" required>
+                        <input type="text" id="store_name" name="store_name" value="{{ old('store_name', $registration->store_name ?? '') }}" maxlength="100" required>
                         @error('store_name')<div class="field-error">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="field" style="grid-column:1/-1">
                         <label for="description">Deskripsi Toko</label>
-                        <textarea id="description" name="description" placeholder="Ceritakan secara singkat toko dan produk yang akan kamu jual...">{{ old('description', $registration->description ?? '') }}</textarea>
+                        <textarea id="description" name="description" maxlength="2000" placeholder="Ceritakan secara singkat toko dan produk yang akan kamu jual...">{{ old('description', $registration->description ?? '') }}</textarea>
                         @error('description')<div class="field-error">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="field" style="grid-column:1/-1">
                         <label for="phone">Nomor Telepon Toko</label>
-                        <input type="text" id="phone" name="phone" value="{{ old('phone', $registration->phone ?? '') }}" required>
+                        <input type="text" id="phone" name="phone" value="{{ old('phone', $registration->phone ?? '') }}" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)" placeholder="Contoh: 081234567890" required>
                         @error('phone')<div class="field-error">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="field" style="grid-column:1/-1">
                         <label for="address">Alamat Toko</label>
-                        <textarea id="address" name="address" required>{{ old('address', $registration->address ?? '') }}</textarea>
+                        <textarea id="address" name="address" maxlength="1000" required>{{ old('address', $registration->address ?? '') }}</textarea>
                         @error('address')<div class="field-error">{{ $message }}</div>@enderror
                     </div>
                 </div>

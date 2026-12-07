@@ -1062,9 +1062,12 @@
                                 type="text"
                                 id="phone"
                                 name="phone"
+                                inputmode="numeric"
+                                pattern="[0-9]{1,12}"
+                                maxlength="12"
+                                oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)"
                                 value="{{ old('phone', $user->phone) }}"
                                 placeholder="81234567890"
-                                maxlength="20"
                                 class="{{ $errors->has('phone') ? 'input-error' : '' }}"
                             >
                         </div>

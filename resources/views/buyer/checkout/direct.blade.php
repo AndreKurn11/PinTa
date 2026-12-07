@@ -580,12 +580,15 @@
                     <div class="form-group">
                         <label for="recipient_phone">Nomor Telepon</label>
                         <input
-                            type="tel"
+                            type="text"
                             id="recipient_phone"
                             name="recipient_phone"
+                            inputmode="numeric"
+                            pattern="[0-9]{1,12}"
+                            oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)"
                             class="form-control"
                             value="{{ old('recipient_phone', $user->phone) }}"
-                            maxlength="20"
+                            maxlength="12"
                             placeholder="Contoh: 081234567890"
                             required
                         >

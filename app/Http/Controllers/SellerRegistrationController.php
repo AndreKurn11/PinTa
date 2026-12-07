@@ -60,8 +60,13 @@ class SellerRegistrationController extends Controller
         $validated = $request->validate([
             'store_name' => 'required|string|max:100',
             'description' => 'nullable|string',
-            'phone' => 'required|string|max:20',
-            'address' => 'required|string',
+            'phone' => ['required', 'string', 'regex:/^[0-9]{1,12}$/'],
+            'address' => 'required|string|max:1000',
+        ], [
+            'phone.required' => 'Nomor telepon toko wajib diisi.',
+            'phone.regex' => 'Nomor telepon hanya boleh berisi angka dan maksimal 12 digit.',
+            'store_name.max' => 'Nama toko maksimal 100 karakter.',
+            'address.max' => 'Alamat toko maksimal 1000 karakter.',
         ]);
 
         // Simpan pengajuan menggunakan user yang sedang login.

@@ -16,13 +16,20 @@
 
     {{-- CSS tambahan dari halaman --}}
     @stack('styles')
-</head>
+<style>
+.pinta-brand-copy{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;line-height:1.15;text-align:left}
+.pinta-brand-copy strong{font-size:20px;font-weight:800;letter-spacing:-.4px;color:inherit}
+.pinta-brand-copy small{font-size:10px;font-weight:600;letter-spacing:.35px;opacity:.72;color:inherit;white-space:nowrap}
+.brand:has(.pinta-brand-copy),.seller-brand:has(.pinta-brand-copy){display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand:has(.auth-logo){display:flex;align-items:center;gap:12px;text-decoration:none}
+@media(max-width:680px){.pinta-brand-copy strong{font-size:17px}.pinta-brand-copy small{font-size:9px}}
+</style></head>
 
 <body>
 
     <header class="topbar">
         <a class="brand" href="{{ route('dashboard') }}" aria-label="PinTa - Beranda">
-            <img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa - Pindah Tangan" class="pinta-logo">
+            <img src="{{ asset('images/pinta-logo-tp.png') }}" alt="PinTa - Pindah Tangan" class="pinta-logo-tp"><span class="pinta-brand-copy"><strong>PinTa</strong><small>Pindah Tangan Mahasiswa</small></span>
         </a>
 
         <nav class="nav">

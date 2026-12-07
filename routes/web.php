@@ -69,7 +69,20 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('/login', [LoginController::class, 'store'])
+        ->middleware('throttle:5,1')
         ->name('login.store');
+
+    // Verifikasi OTP login
+    Route::get('/login/otp', [LoginController::class, 'showOtp'])
+        ->name('login.otp');
+
+    Route::post('/login/otp', [LoginController::class, 'verifyOtp'])
+        ->middleware('throttle:10,1')
+        ->name('login.otp.verify');
+
+    Route::post('/login/otp/resend', [LoginController::class, 'resendOtp'])
+        ->middleware('throttle:3,1')
+        ->name('login.otp.resend');
 });
 
 

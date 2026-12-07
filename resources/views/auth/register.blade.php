@@ -79,11 +79,18 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
     color:#648575;
 }
 
+
+.pinta-brand-copy{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;line-height:1.15;text-align:left}
+.pinta-brand-copy strong{font-size:20px;font-weight:800;letter-spacing:-.4px;color:inherit}
+.pinta-brand-copy small{font-size:10px;font-weight:600;letter-spacing:.35px;opacity:.72;color:inherit;white-space:nowrap}
+.brand:has(.pinta-brand-copy),.seller-brand:has(.pinta-brand-copy){display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand:has(.auth-logo){display:flex;align-items:center;gap:12px;text-decoration:none}
+@media(max-width:680px){.pinta-brand-copy strong{font-size:17px}.pinta-brand-copy small{font-size:9px}}
 </style>
 </head>
 <body>
     <header class="topbar">
-        <a href="{{ route('dashboard') }}" class="back-link auth-back-link"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa" class="auth-nav-logo"><span>← Kembali ke Pasar PINTA</span></a>
+        <a href="{{ route('dashboard') }}" class="back-link auth-back-link"><img src="{{ asset('images/pinta-logo-tp.png') }}" alt="PinTa" class="auth-nav-logo"><span>← Kembali ke Pasar PINTA</span></a>
         <span class="portal-tag">✦ &nbsp; Portal Autentikasi Mahasiswa Jambi</span>
         <span class="online"><i></i> Portal aktif</span>
     </header>
@@ -91,7 +98,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
     <main class="auth-shell">
         <section class="showcase">
             <div>
-                <a href="{{ route('dashboard') }}" class="brand" aria-label="PinTa - Beranda"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa - Pindah Tangan Mahasiswa" class="auth-logo"></a>
+                <a href="{{ route('dashboard') }}" class="brand" aria-label="PinTa - Beranda"><img src="{{ asset('images/pinta-logo-tp.png') }}" alt="PinTa" class="auth-logo"><span class="pinta-brand-copy"><strong>PinTa</strong><small>Pindah Tangan Mahasiswa Jambi</small></span></a>
                 <div class="showcase-copy">
                     <span class="eyebrow">✦ &nbsp; Komunitas Kampus Terpercaya</span>
                     <h1>Beri Nilai Baru pada Barang Bekasmu.</h1>

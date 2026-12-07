@@ -116,9 +116,9 @@
             .pagination nav{align-items:flex-start;flex-direction:column}
         }
     
-.pinta-logo{display:block;width:auto;height:62px;max-width:150px;object-fit:contain;flex:0 0 auto}
-.brand:has(.pinta-logo),.seller-brand:has(.pinta-logo){display:flex;align-items:center;min-width:0}
-@media(max-width:680px){.pinta-logo{height:54px;max-width:112px}}
+.pinta-logo-tp{display:block;width:auto;height:62px;max-width:150px;object-fit:contain;flex:0 0 auto}
+.brand:has(.pinta-logo-tp),.seller-brand:has(.pinta-logo-tp){display:flex;align-items:center;min-width:0}
+@media(max-width:680px){.pinta-logo-tp{height:54px;max-width:112px}}
 
 
 header.topbar,header.admin-topbar,header.seller-navbar,header.checkout-header,header.header{
@@ -130,13 +130,20 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
     color:#648575;
 }
 
+
+.pinta-brand-copy{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;line-height:1.15;text-align:left}
+.pinta-brand-copy strong{font-size:20px;font-weight:800;letter-spacing:-.4px;color:inherit}
+.pinta-brand-copy small{font-size:10px;font-weight:600;letter-spacing:.35px;opacity:.72;color:inherit;white-space:nowrap}
+.brand:has(.pinta-brand-copy),.seller-brand:has(.pinta-brand-copy){display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand:has(.auth-logo){display:flex;align-items:center;gap:12px;text-decoration:none}
+@media(max-width:680px){.pinta-brand-copy strong{font-size:17px}.pinta-brand-copy small{font-size:9px}}
 </style>
     @yield('styles')
 </head>
 <body>
 <header class="admin-topbar">
     <div class="topbar-inner">
-        <a class="brand" href="{{ route('admin.dashboard') }}" aria-label="PinTa Admin"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa Admin" class="pinta-logo"></a>
+        <a class="brand" href="{{ route('admin.dashboard') }}" aria-label="PinTa Admin"><img src="{{ asset('images/pinta-logo-tp.png') }}" alt="PinTa" class="pinta-logo-tp"><span class="pinta-brand-copy"><strong>PinTa Admin</strong><small>Pusat Pengelolaan Marketplace</small></span></a>
         <div class="topbar-right">
             <a class="market-link" href="{{ route('account.edit') }}">
                 <span class="material-symbols-outlined">

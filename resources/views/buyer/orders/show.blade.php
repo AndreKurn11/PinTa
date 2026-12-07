@@ -50,7 +50,7 @@
         .notice{margin:0 20px 18px;padding:13px;border-radius:10px;background:#fff8e9;color:#8b641f;font-size:12px;line-height:1.6}
         .success{background:#eaf7ef;color:#287a55}
         @media(max-width:600px){main{margin-top:24px;padding:0 14px 40px}.body{align-items:flex-start;flex-wrap:wrap}.image{width:82px;height:82px}.product{width:calc(100% - 100px)}.row{align-items:flex-start}.actions .btn{width:100%}}
-    .brand .pinta-logo{height:58px;width:auto;max-width:120px;object-fit:contain;vertical-align:middle}
+    .brand .pinta-logo-tp{height:58px;width:auto;max-width:120px;object-fit:contain;vertical-align:middle}
 
 
 header.topbar,header.admin-topbar,header.seller-navbar,header.checkout-header,header.header{
@@ -62,12 +62,19 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
     color:#648575;
 }
 
+
+.pinta-brand-copy{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;line-height:1.15;text-align:left}
+.pinta-brand-copy strong{font-size:20px;font-weight:800;letter-spacing:-.4px;color:inherit}
+.pinta-brand-copy small{font-size:10px;font-weight:600;letter-spacing:.35px;opacity:.72;color:inherit;white-space:nowrap}
+.brand:has(.pinta-brand-copy),.seller-brand:has(.pinta-brand-copy){display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand:has(.auth-logo){display:flex;align-items:center;gap:12px;text-decoration:none}
+@media(max-width:680px){.pinta-brand-copy strong{font-size:17px}.pinta-brand-copy small{font-size:9px}}
 </style>
 </head>
 <body>
 <header class="topbar">
     <div class="nav">
-        <a href="{{ route('dashboard') }}" class="brand" aria-label="PinTa - Beranda"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa - Pindah Tangan" class="pinta-logo"></a>
+        <a href="{{ route('dashboard') }}" class="brand" aria-label="PinTa - Beranda"><img src="{{ asset('images/pinta-logo-tp.png') }}" alt="PinTa - Pindah Tangan" class="pinta-logo-tp"><span class="pinta-brand-copy"><strong>PinTa</strong><small>Pindah Tangan Mahasiswa</small></span></a>
         <a href="{{ route('orders.index') }}">Kembali ke Pesanan Saya</a>
     </div>
 </header>

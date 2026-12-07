@@ -21,8 +21,8 @@
 <body>
 
     <header class="topbar">
-        <a class="brand" href="{{ route('dashboard') }}">
-            PINTA
+        <a class="brand" href="{{ route('dashboard') }}" aria-label="PinTa - Beranda">
+            <img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa - Pindah Tangan" class="pinta-logo">
         </a>
 
         <nav class="nav">

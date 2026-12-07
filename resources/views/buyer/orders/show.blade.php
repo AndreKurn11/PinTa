@@ -50,12 +50,24 @@
         .notice{margin:0 20px 18px;padding:13px;border-radius:10px;background:#fff8e9;color:#8b641f;font-size:12px;line-height:1.6}
         .success{background:#eaf7ef;color:#287a55}
         @media(max-width:600px){main{margin-top:24px;padding:0 14px 40px}.body{align-items:flex-start;flex-wrap:wrap}.image{width:82px;height:82px}.product{width:calc(100% - 100px)}.row{align-items:flex-start}.actions .btn{width:100%}}
-    </style>
+    .brand .pinta-logo{height:58px;width:auto;max-width:120px;object-fit:contain;vertical-align:middle}
+
+
+header.topbar,header.admin-topbar,header.seller-navbar,header.checkout-header,header.header{
+    background-color:rgba(255,253,250,.97);
+    border-bottom-color:#e9e3d9;
+    box-shadow:0 5px 20px rgba(61,38,0,.045);
+}
+header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,header.checkout-header a:hover,header.header a:hover{
+    color:#648575;
+}
+
+</style>
 </head>
 <body>
 <header class="topbar">
     <div class="nav">
-        <a href="{{ route('dashboard') }}" class="brand">PinTa</a>
+        <a href="{{ route('dashboard') }}" class="brand" aria-label="PinTa - Beranda"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa - Pindah Tangan" class="pinta-logo"></a>
         <a href="{{ route('orders.index') }}">Kembali ke Pesanan Saya</a>
     </div>
 </header>

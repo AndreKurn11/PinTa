@@ -115,16 +115,28 @@
             .detail-grid,.action-grid{grid-template-columns:1fr}.detail-item.full{grid-column:auto}
             .pagination nav{align-items:flex-start;flex-direction:column}
         }
-    </style>
+    
+.pinta-logo{display:block;width:auto;height:62px;max-width:150px;object-fit:contain;flex:0 0 auto}
+.brand:has(.pinta-logo),.seller-brand:has(.pinta-logo){display:flex;align-items:center;min-width:0}
+@media(max-width:680px){.pinta-logo{height:54px;max-width:112px}}
+
+
+header.topbar,header.admin-topbar,header.seller-navbar,header.checkout-header,header.header{
+    background-color:rgba(255,253,250,.97);
+    border-bottom-color:#e9e3d9;
+    box-shadow:0 5px 20px rgba(61,38,0,.045);
+}
+header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,header.checkout-header a:hover,header.header a:hover{
+    color:#648575;
+}
+
+</style>
     @yield('styles')
 </head>
 <body>
 <header class="admin-topbar">
     <div class="topbar-inner">
-        <a class="brand" href="{{ route('admin.dashboard') }}">
-            <span class="brand-mark"><span class="material-symbols-outlined">admin_panel_settings</span></span>
-            <span><span class="brand-name">PINTA Admin</span><span class="brand-caption" style="display:block">Pusat Pengelolaan Marketplace</span></span>
-        </a>
+        <a class="brand" href="{{ route('admin.dashboard') }}" aria-label="PinTa Admin"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa Admin" class="pinta-logo"></a>
         <div class="topbar-right">
             <a class="market-link" href="{{ route('account.edit') }}">
                 <span class="material-symbols-outlined">

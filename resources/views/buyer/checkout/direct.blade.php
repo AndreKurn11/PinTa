@@ -491,7 +491,21 @@
                 grid-template-columns: 1fr;
             }
         }
-    </style>
+    .pinta-brand{display:flex;align-items:center;text-decoration:none}
+.pinta-brand .pinta-logo{height:58px;width:auto;max-width:112px;object-fit:contain}
+@media(max-width:600px){.pinta-brand .pinta-logo{height:48px;max-width:92px}}
+
+
+header.topbar,header.admin-topbar,header.seller-navbar,header.checkout-header,header.header{
+    background-color:rgba(255,253,250,.97);
+    border-bottom-color:#e9e3d9;
+    box-shadow:0 5px 20px rgba(61,38,0,.045);
+}
+header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,header.checkout-header a:hover,header.header a:hover{
+    color:#648575;
+}
+
+</style>
 </head>
 
 <body>
@@ -501,7 +515,7 @@
         ← Kembali ke Produk
     </a>
 
-    <a href="{{ route('dashboard') }}" class="brand">PINTA</a>
+    <a href="{{ route('dashboard') }}" class="brand pinta-brand" aria-label="PinTa - Beranda"><img src="{{ asset('images/pinta-logo.png') }}" alt="PinTa - Pindah Tangan" class="pinta-logo"></a>
 </header>
 
 <main class="checkout-wrap">

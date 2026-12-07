@@ -30,8 +30,7 @@ class StoreDirectCheckoutRequest extends FormRequest
             'recipient_phone' => [
                 'required',
                 'string',
-                'max:20',
-                'regex:/^[0-9+\-\s()]+$/',
+                'regex:/^[0-9]{1,12}$/',
             ],
 
             'delivery_address' => [
@@ -79,7 +78,7 @@ class StoreDirectCheckoutRequest extends FormRequest
             'Nomor telepon wajib diisi.',
 
             'recipient_phone.regex' =>
-            'Format nomor telepon tidak valid.',
+            'Nomor telepon hanya boleh berisi angka dan maksimal 12 digit.',
 
             'delivery_address.required_if' =>
             'Alamat pengiriman wajib diisi untuk pembayaran online.',

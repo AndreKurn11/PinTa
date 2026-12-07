@@ -42,7 +42,7 @@ class AccountController extends Controller
             'phone' => [
                 'nullable',
                 'string',
-                'max:20',
+                'regex:/^[0-9]{1,12}$/',
             ],
 
             'identity_number' => [
@@ -68,7 +68,7 @@ class AccountController extends Controller
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah digunakan akun lain.',
-            'phone.max' => 'Nomor telepon maksimal 20 karakter.',
+            'phone.regex' => 'Nomor telepon hanya boleh berisi angka dan maksimal 12 digit.',
             'identity_number.max' => 'Nomor identitas maksimal 30 karakter.',
             'address.max' => 'Alamat maksimal 1000 karakter.',
             'avatar.image' => 'File harus berupa gambar.',

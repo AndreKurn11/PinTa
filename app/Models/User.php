@@ -3,12 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
+  use Notifiable;
+
   protected $table = 'users';
 
   protected $fillable = [
@@ -35,6 +39,7 @@ class User extends Authenticatable
       'password' => 'hashed',
       'is_verified' => 'boolean',
       'verified_at' => 'datetime',
+      'email_verified_at' => 'datetime',
     ];
   }
 

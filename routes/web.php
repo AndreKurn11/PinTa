@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\SellerRegistrationController;
 
 use App\Http\Controllers\Admin\AdminDashboardController;
@@ -73,10 +74,28 @@ Route::middleware('guest')->group(function () {
 
 
 // ==========================================
+// EMAIL VERIFICATION ROUTES
+// ==========================================
+
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])
+        ->name('verification.notice');
+
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+});
+
+
+// ==========================================
 // BUYER ROUTES
 // ==========================================
 
-Route::middleware(['auth', 'role:pembeli'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:pembeli'])->group(function () {
 
     Route::get('/checkout', function () {
         return 'Halaman Checkout Pembeli';
@@ -246,7 +265,7 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
 // ADMIN ROUTES
 // ==========================================
 
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'verified', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -297,7 +316,7 @@ Route::middleware(['auth', 'role:admin'])
 // SELLER ROUTES
 // ==========================================
 
-Route::middleware(['auth', 'role:penjual'])
+Route::middleware(['auth', 'verified', 'role:penjual'])
     ->prefix('seller')
     ->name('seller.')
     ->group(function () {
@@ -443,7 +462,7 @@ Route::middleware(['auth', 'role:penjual'])
 // BARTER HANDOVER ROUTES
 // ==========================================
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/barter/handover/{order}', [
         BarterHandoverController::class,

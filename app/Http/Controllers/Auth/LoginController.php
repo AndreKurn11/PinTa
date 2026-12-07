@@ -56,7 +56,13 @@ class LoginController extends Controller
         // 4. Regenerasi session untuk keamanan
         $request->session()->regenerate();
 
-        // 5. Redirect ke halaman sebelumnya atau dashboard
+        // 5. Akun boleh login, tetapi wajib verifikasi email sebelum memakai fitur utama
+        if (!$request->user()->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice')
+                ->with('success', 'Login berhasil. Silakan verifikasi email untuk melanjutkan.');
+        }
+
+        // 6. Redirect ke halaman sebelumnya atau dashboard
         return redirect()->intended('/')
             ->with('success', 'Login berhasil! Selamat datang kembali.');
     }

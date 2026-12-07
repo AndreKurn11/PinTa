@@ -80,8 +80,11 @@ class RegisterController extends Controller
         // 4. Memperbarui session untuk keamanan
         $request->session()->regenerate();
 
-        // 5. Redirect ke dashboard marketplace
-        return redirect('/')
-            ->with('success', 'Registrasi berhasil! Selamat datang.');
+        // 5. Kirim email verifikasi ke alamat yang didaftarkan
+        $user->sendEmailVerificationNotification();
+
+        // 6. Pengguna tetap login, tetapi diarahkan untuk verifikasi email
+        return redirect()->route('verification.notice')
+            ->with('success', 'Registrasi berhasil! Silakan verifikasi email sebelum menggunakan fitur PinTa.');
     }
 }

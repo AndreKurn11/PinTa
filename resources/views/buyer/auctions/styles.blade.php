@@ -35,41 +35,22 @@
     overflow-wrap: anywhere;
 }
 
-/* Ukuran logo navbar My Auction */
-.topbar .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 20px;
+/* Logo navbar khusus halaman Lelang Saya */
+.topbar .pinta-logo-tp{
+    display:block;
+    width:62px;
+    height:62px;
+    max-width:62px;
+    object-fit:contain;
+    flex:0 0 62px;
 }
-
-.topbar .pinta-logo {
-    display: block;
-    width: auto;
-    height: 48px;
-    max-width: 100px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
-.pinta-brand-copy {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.15;
-}
-
-.pinta-brand-copy strong {
-    font-size: 20px;
-}
-
-.pinta-brand-copy small {
-    font-size: 10px;
-}
-
-@media (max-width: 600px) {
-    .topbar .pinta-logo {
-        height: 40px;
-        max-width: 85px;
+@media(max-width:680px){
+    .topbar .pinta-logo-tp{
+        width:48px;
+        height:48px;
+        max-width:48px;
+        flex-basis:48px;
     }
 }
+
 </style>

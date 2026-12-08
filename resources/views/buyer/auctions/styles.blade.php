@@ -34,4 +34,42 @@
     text-align: right;
     overflow-wrap: anywhere;
 }
+
+/* Ukuran logo navbar My Auction */
+.topbar .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+}
+
+.topbar .pinta-logo {
+    display: block;
+    width: auto;
+    height: 48px;
+    max-width: 100px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.pinta-brand-copy {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.pinta-brand-copy strong {
+    font-size: 20px;
+}
+
+.pinta-brand-copy small {
+    font-size: 10px;
+}
+
+@media (max-width: 600px) {
+    .topbar .pinta-logo {
+        height: 40px;
+        max-width: 85px;
+    }
+}
 </style>

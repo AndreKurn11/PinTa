@@ -463,24 +463,6 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
 
                 @auth
                     @if (auth()->user()->hasRole('pembeli'))
-<<<<<<< HEAD
-<<<<<<< HEAD
-                        <a href="#" class="nav-link">Pesanan Saya</a>
-
-                        <a href="{{ route('auction.mine.index') }}"
-                        class="nav-link">
-
-                            Lelang Saya
-
-                        </a>
-
-=======
-                        <a href="{{ route('orders.index') }}" class="nav-link">
-                            Pesanan Saya
-                        </a>
->>>>>>> refs/rewritten/main
-=======
->>>>>>> 8a57ac3 (fitur: menambahkan fungsionalitas pengaturan akun dengan pembaruan profil dan unggah avatar)
                         @if (!auth()->user()->hasRole('penjual'))
                             <a href="{{ route('seller.register') }}" class="nav-link">Daftar Penjual</a>
                         @endif

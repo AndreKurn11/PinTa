@@ -24,12 +24,7 @@ use App\Http\Controllers\Buyer\BarterCheckoutController;
 use App\Http\Controllers\Buyer\BarterOfferController;
 use App\Http\Controllers\Seller\SellerBarterController;
 use App\Http\Controllers\BarterHandoverController;
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-=======
 
->>>>>>> 4591e67 (menambahkan fitur simulasi lelang selesai)
 use App\Http\Controllers\Buyer\BidController;
 use App\Http\Controllers\Seller\SellerAuctionController;
 use App\Http\Controllers\Buyer\MyAuctionController;
@@ -40,7 +35,6 @@ use App\Http\Controllers\Seller\SellerDirectOrderController;
 
 use App\Http\Controllers\MidtransNotificationController;
 
->>>>>>> 06fa65f (Tahap 2 & 3 penyesuaian alur direct)
 
 // ==========================================
 // PUBLIC ROUTES
@@ -216,8 +210,6 @@ Route::middleware(['auth', 'verified', 'role:pembeli'])->group(function () {
         ->whereNumber('item')
         ->name('barter.offers.photo');
 
-<<<<<<< HEAD
-=======
 
     // ==========================================
     // AUCTION BID ROUTES
@@ -245,28 +237,8 @@ Route::middleware(['auth', 'verified', 'role:pembeli'])->group(function () {
         'show'
     ])
         ->whereNumber('auction')
-<<<<<<< HEAD
-        ->name('auction.mine.show')
-        ->whereNumber('offer')
-        ->whereNumber('item')
-        ->name('barter.offers.photo');
-<<<<<<< HEAD
->>>>>>> 8a57ac3 (fitur: menambahkan fungsionalitas pengaturan akun dengan pembaruan profil dan unggah avatar)
-=======
-=======
         ->name('auction.mine.show');
-<<<<<<< HEAD
 
-<<<<<<< HEAD
->>>>>>> 4591e67 (menambahkan fitur simulasi lelang selesai)
-=======
-<<<<<<< HEAD
->>>>>>> 7619654 (Penyesuaian tampilan lelang tahap 1/5)
-=======
-    
-    
-=======
->>>>>>> 56146b1 (menambahkan modul pembayaran pada penjualan lelang)
     Route::get('/my-auctions/{auction}/order', [
         MyAuctionController::class,
         'order'
@@ -274,10 +246,6 @@ Route::middleware(['auth', 'verified', 'role:pembeli'])->group(function () {
         ->whereNumber('auction')
         ->name('auction.mine.order');
 
-<<<<<<< HEAD
->>>>>>> bffcb5e (final revisi dari modul lelang yang sudah disesuaikan 4/4)
->>>>>>> refs/rewritten/main-3
-=======
     // PEMBAYARAN PEMENANG LELANG
     Route::post('/orders/{order}/auction/payment', [
         AuctionPaymentController::class,
@@ -285,7 +253,6 @@ Route::middleware(['auth', 'verified', 'role:pembeli'])->group(function () {
     ])
         ->whereNumber('order')
         ->name('orders.auction.payment');
->>>>>>> 56146b1 (menambahkan modul pembayaran pada penjualan lelang)
 
     // ==========================================
     // DIRECT CHECKOUT ROUTES
@@ -297,25 +264,13 @@ Route::middleware(['auth', 'verified', 'role:pembeli'])->group(function () {
     ])
         ->whereNumber('listing')
         ->name('direct.checkout.create');
-<<<<<<< HEAD
-<<<<<<< HEAD
->>>>>>> 862297c (halaman checkout untuk pembelian tipe direct)
-=======
-        
-=======
 
-<<<<<<< HEAD
->>>>>>> 06fa65f (Tahap 2 & 3 penyesuaian alur direct)
-    // Menyimpan pesanan Direct.
-=======
->>>>>>> 4591e67 (menambahkan fitur simulasi lelang selesai)
     Route::post('/checkout/direct/{listing}', [
         DirectCheckoutController::class,
         'store'
     ])
         ->whereNumber('listing')
         ->name('direct.checkout.store');
->>>>>>> 1c86b74 (menambahkan halaman checkout pada pembelian direct)
 });
 
 
@@ -497,12 +452,7 @@ Route::middleware(['auth', 'verified', 'role:penjual'])
             ->whereNumber('item')
             ->name('barter.photo');
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-=======
 
->>>>>>> 4591e67 (menambahkan fitur simulasi lelang selesai)
         // ==========================================
         // SELLER AUCTION ROUTES
         // ==========================================
@@ -518,7 +468,6 @@ Route::middleware(['auth', 'verified', 'role:penjual'])
         ])
             ->whereNumber('auction')
             ->name('auctions.show');
->>>>>>> 8a57ac3 (fitur: menambahkan fungsionalitas pengaturan akun dengan pembaruan profil dan unggah avatar)
     });
 
 

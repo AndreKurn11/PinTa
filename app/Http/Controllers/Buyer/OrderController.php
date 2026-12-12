@@ -11,11 +11,6 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
-<<<<<<< HEAD
-<<<<<<< HEAD
-        // Mengambil pesanan milik user yang sedang login
-=======
->>>>>>> 99a0543 (Implementasikan fitur Pembayaran Langsung dan tingkatkan tampilan detail pesanan)
         $query = Order::where('buyer_id', $request->user()->id)
             ->with(['listing.primaryImage', 'seller', 'latestPayment']);
 
@@ -28,13 +23,6 @@ class OrderController extends Controller
             $query->whereKey($validated['order']);
         }
 
-<<<<<<< HEAD
-        $orders = $query->latest()
-            ->paginate(10)
-            ->withQueryString();
-=======
-        $orders = Order::where('buyer_id', $request->user()->id)
-=======
         $orders = $query->latest()->paginate(10)->withQueryString();
 
         return view('buyer.orders.index', compact('orders'));
@@ -44,19 +32,12 @@ class OrderController extends Controller
     {
         $order = Order::whereKey($order)
             ->where('buyer_id', $request->user()->id)
->>>>>>> 99a0543 (Implementasikan fitur Pembayaran Langsung dan tingkatkan tampilan detail pesanan)
             ->with([
                 'listing.primaryImage',
                 'seller',
                 'latestPayment',
             ])
-<<<<<<< HEAD
-            ->latest()
-            ->paginate(10);
->>>>>>> refs/rewritten/main-2
-=======
             ->firstOrFail();
->>>>>>> 99a0543 (Implementasikan fitur Pembayaran Langsung dan tingkatkan tampilan detail pesanan)
 
         return view('buyer.orders.show', compact('order'));
     }

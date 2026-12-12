@@ -234,12 +234,7 @@ Route::middleware(['auth', 'verified', 'role:pembeli'])->group(function () {
     ])
         ->whereNumber('auction')
         ->name('auction.mine.show');
-<<<<<<< HEAD
-    
-    
-=======
 
->>>>>>> 56146b1 (menambahkan modul pembayaran pada penjualan lelang)
     Route::get('/my-auctions/{auction}/order', [
         MyAuctionController::class,
         'order'

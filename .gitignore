@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+# Database backup
+/storage/app/private/backups/
+/scripts/data-architect/mysql-config.cnf
+/scripts/data-architect/backups/

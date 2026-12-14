@@ -1191,7 +1191,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
                     <strong>Informasi keamanan:</strong>
                     Perubahan informasi akun tidak akan mengubah password,
                     status akun, maupun hak akses Anda di PinTa.
-                    Jangan membagikan informasi login kepada orang lain.
+                    Jangan membagikan informasi masuk kepada orang lain.
                 </p>
             </div>
 

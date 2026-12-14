@@ -200,10 +200,10 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
                     <span class="user-name">Halo, <strong>{{ auth()->user()->name }}</strong></span>
                     <form action="{{ route('logout') }}" method="POST" class="logout-form">
                         @csrf
-                        <button type="submit" class="btn btn-danger">Logout</button>
+                        <button type="submit" class="btn btn-danger">Keluar</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="nav-link">Login</a>
+                    <a href="{{ route('login') }}" class="nav-link">Masuk</a>
                     <a href="{{ route('register') }}" class="btn btn-primary">Daftar</a>
                 @endauth
             </nav>
@@ -407,7 +407,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
 
                         <a href="{{ route('login') }}"
                         class="btn {{ $isBarter ? 'btn-barter' : 'btn-primary' }}">
-                            Login untuk Melanjutkan
+                            Masuk untuk Melanjutkan
                         </a>
 
                     @endauth

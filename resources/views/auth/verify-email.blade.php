@@ -21,7 +21,7 @@
     <main class="card">
         <div class="icon">✉</div>
         <h1>Verifikasi email kamu</h1>
-        <p>Halo, <strong>{{ auth()->user()->name }}</strong>! Akun PinTa kamu sudah berhasil dibuat dan kamu sudah login.</p>
+        <p>Halo, <strong>{{ auth()->user()->name }}</strong>! Akun PinTa kamu sudah berhasil dibuat dan kamu sudah masuk.</p>
         <p>Kami mengirim tautan verifikasi ke:</p>
         <p class="email">{{ auth()->user()->email }}</p>
         <p>Buka email tersebut lalu klik tautan verifikasi. Sebelum email terverifikasi, fitur transaksi, barter, lelang, dan pengelolaan toko belum bisa digunakan.</p>
@@ -37,7 +37,7 @@
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" style="background:#eee;color:#51463f">Logout</button>
+            <button type="submit" style="background:#eee;color:#51463f">Keluar</button>
         </form>
         <a class="logout" href="{{ route('dashboard') }}">Kembali melihat marketplace</a>
     </main>

@@ -221,14 +221,12 @@
                 <span class="actions-note"><span class="required">*</span> Pastikan informasi produk sudah benar sebelum disimpan.</span>
                 <div class="buttons">
                     <a href="{{ route('seller.products.index') }}" class="btn btn-secondary">Batal</a>
-                    <button type="submit" class="btn btn-primary">
-                        <span id="product-submit-label">
-                            {{ $isEdit
-                                ? 'Simpan Perubahan'
-                                : ($auctionCreate
-                                    ? 'Posting Produk Lelang'
-                                    : 'Simpan Produk') }}
-                        </span>
+                    <button type="submit" class="btn btn-primary" id="product-submit-button">
+                        {{ $isEdit
+                            ? 'Simpan Perubahan'
+                            : ($auctionCreate
+                                ? 'Posting Produk Lelang'
+                                : 'Simpan Produk') }}
                     </button>
                 </div>
             </div>

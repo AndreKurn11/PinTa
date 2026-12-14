@@ -140,7 +140,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
             </div>
             <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button class="logout-button" type="submit"><span class="material-symbols-outlined" style="font-size:17px;vertical-align:middle">logout</span><span class="logout-text"> Logout</span></button>
+                <button class="logout-button" type="submit"><span class="material-symbols-outlined" style="font-size:17px;vertical-align:middle">logout</span><span class="logout-text"> Keluar</span></button>
             </form>
         </div>
     </div>

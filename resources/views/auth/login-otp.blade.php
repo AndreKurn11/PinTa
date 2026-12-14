@@ -40,11 +40,11 @@
     <main class="card">
         <div class="brand"><span class="brand-mark">P</span><span>PINTA</span></div>
         <div class="icon" aria-hidden="true">✉</div>
-        <h1>Verifikasi Login</h1>
+        <h1>Verifikasi Masuk</h1>
         <p class="intro">
             Kami mengirimkan kode OTP 6 digit ke alamat email:
             <span class="email">{{ $email }}</span>
-            Masukkan kode tersebut untuk menyelesaikan proses login.
+            Masukkan kode tersebut untuk menyelesaikan proses masuk.
         </p>
 
         @if (session('success'))
@@ -89,7 +89,7 @@
             <button class="resend" type="submit">Kirim Ulang OTP</button>
         </form>
 
-        <a class="back" href="{{ route('login') }}">Kembali ke halaman login</a>
+        <a class="back" href="{{ route('login') }}">Kembali ke halaman masuk</a>
     </main>
     <script>
         document.getElementById('otp').addEventListener('input', function () {

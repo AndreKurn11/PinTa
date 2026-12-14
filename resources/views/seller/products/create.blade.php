@@ -222,7 +222,6 @@
                 <div class="buttons">
                     <a href="{{ route('seller.products.index') }}" class="btn btn-secondary">Batal</a>
                     <button type="submit" class="btn btn-primary">
-                        {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Produk' }}
                         <span id="product-submit-label">
                             {{ $isEdit
                                 ? 'Simpan Perubahan'

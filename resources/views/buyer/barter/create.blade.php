@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/pinta-logo-tp.png') }}">
     <title>Pengajuan Barter - PinTa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -264,6 +265,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
 .brand:has(.auth-logo){display:flex;align-items:center;gap:12px;text-decoration:none}
 @media(max-width:680px){.pinta-brand-copy strong{font-size:17px}.pinta-brand-copy small{font-size:9px}}
 </style>
+
 </head>
 <body>
 <header class="checkout-header">
@@ -420,11 +422,12 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
 
             <div>
                 <label class="field" for="meeting_time">
-                    Waktu pertemuan
+                    Waktu pertemuan (format 24 jam)
                 </label>
 
                 <input
                     type="time"
+                    lang="id-ID"
                     id="meeting_time"
                     name="meeting_time"
                     value="{{ old('meeting_time') }}"
@@ -491,5 +494,36 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
     updateSource();
     updateOfferType();
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('input[type="file"]:not([hidden])').forEach(function (input) {
+        if (input.dataset.localizedPicker === 'true') return;
+        input.dataset.localizedPicker = 'true';
+        const wrapper = document.createElement('div');
+        wrapper.className = 'pinta-file-picker';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'pinta-file-picker-button';
+        button.textContent = 'Pilih gambar';
+        const filename = document.createElement('span');
+        filename.className = 'pinta-file-picker-name';
+        filename.textContent = 'Belum ada gambar dipilih';
+        button.addEventListener('click', function () { input.click(); });
+        input.addEventListener('change', function () {
+            const files = Array.from(input.files || []);
+            filename.textContent = files.length ? files.map(file => file.name).join(', ') : 'Belum ada gambar dipilih';
+        });
+        input.style.display = 'none';
+        wrapper.append(button, filename);
+        input.insertAdjacentElement('afterend', wrapper);
+    });
+});
+</script>
+<style>
+.pinta-file-picker{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:7px}
+.pinta-file-picker-button{border:1px solid #dfd3ca;border-radius:9px;padding:9px 13px;background:#f8f3ef;color:#70432f;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.pinta-file-picker-name{font-size:12px;color:#817a74;overflow-wrap:anywhere}
+</style>
 </body>
 </html>

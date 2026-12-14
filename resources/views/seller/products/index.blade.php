@@ -7,7 +7,7 @@
 
 <div class="page-title">
     <h1>Pengelolaan Produk</h1>
-    <p>Kelola produk yang akan ditampilkan di marketplace PinTa.</p>
+    <p>Kelola produk yang akan ditampilkan di pasar PinTa.</p>
 </div>
 
 @if (session('success'))

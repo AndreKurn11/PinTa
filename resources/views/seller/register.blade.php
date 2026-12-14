@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/pinta-logo-tp.png') }}">
     <title>Daftar Menjadi Penjual - PinTa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,7 +41,7 @@
 </head>
 <body>
 <div class="register-wrap">
-    <a href="/" class="top-link"><span class="material-symbols-outlined" style="font-size:17px">arrow_back</span>Kembali ke Marketplace</a>
+    <a href="/" class="top-link"><span class="material-symbols-outlined" style="font-size:17px">arrow_back</span>Kembali ke Pasar</a>
 
     <main class="register-card">
         <div class="brand-mark"><span class="material-symbols-outlined">storefront</span></div>
@@ -91,7 +92,7 @@
             </form>
         @endif
     </main>
-    <p class="footer">© {{ date('Y') }} PinTa Marketplace · Seller Registration</p>
+    <p class="footer">© {{ date('Y') }} PinTa Pasar · Pendaftaran Penjual</p>
 </div>
 </body>
 </html>

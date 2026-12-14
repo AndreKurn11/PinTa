@@ -6,7 +6,7 @@
 @section('content')
 <div class="page-title">
     <h1>Selamat datang, {{ auth()->user()->name }} 👋</h1>
-    <p>Ringkasan pengelolaan marketplace PinTa hari ini.</p>
+    <p>Ringkasan pengelolaan pasar PinTa hari ini.</p>
 </div>
 
 <section class="stat-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:18px">

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/pinta-logo-tp.png') }}">
     <title>@yield('title', 'Admin PinTa') - PinTa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,7 +144,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
 <body>
 <header class="admin-topbar">
     <div class="topbar-inner">
-        <a class="brand" href="{{ route('admin.dashboard') }}" aria-label="PinTa Admin"><img src="{{ asset('images/pinta-logo-tp.png') }}" alt="PinTa" class="pinta-logo-tp"><span class="pinta-brand-copy"><strong>PinTa Admin</strong><small>Pusat Pengelolaan Marketplace</small></span></a>
+        <a class="brand" href="{{ route('admin.dashboard') }}" aria-label="PinTa Admin"><img src="{{ asset('images/pinta-logo-tp.png') }}" alt="PinTa" class="pinta-logo-tp"><span class="pinta-brand-copy"><strong>PinTa Admin</strong><small>Pusat Pengelolaan Pasar</small></span></a>
         <div class="topbar-right">
             <a class="market-link" href="{{ route('account.edit') }}">
                 <span class="material-symbols-outlined">
@@ -156,7 +157,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
                 <span class="material-symbols-outlined">
                     storefront
                 </span>
-                Lihat Marketplace
+                Lihat Pasar
             </a>
             <div class="admin-profile">
                 <span class="avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
@@ -181,7 +182,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
             </a>
         </nav>
         <div class="side-bottom">
-            <a href="{{ route('dashboard') }}"><span class="material-symbols-outlined" style="font-size:17px">arrow_back</span>Kembali ke Marketplace</a>
+            <a href="{{ route('dashboard') }}"><span class="material-symbols-outlined" style="font-size:17px">arrow_back</span>Kembali ke Pasar</a>
             <form class="logout-form" action="{{ route('logout') }}" method="POST">
                 @csrf
                 <button class="logout-button" type="submit"><span class="material-symbols-outlined" style="font-size:17px">logout</span>Keluar dari Admin</button>

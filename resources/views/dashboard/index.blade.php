@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PinTa - Marketplace Mahasiswa</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/pinta-logo-tp.png') }}">
+    <title>PinTa - Pasar Mahasiswa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -473,7 +474,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
                     @endif
 
                     @if (auth()->user()->hasRole('penjual'))
-                        <a href="{{ route('seller.dashboard') }}" class="nav-link">Dashboard Penjual</a>
+                        <a href="{{ route('seller.dashboard') }}" class="nav-link">Beranda Penjual</a>
                     @endif
 
                     <div class="profile-dropdown">
@@ -555,7 +556,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
                             <div class="campus-icon"><span class="material-symbols-outlined">school</span></div>
                             <div><small>Komunitas kampus</small><strong>Pasar Mahasiswa Jambi</strong></div>
                         </div>
-                        <span class="live">● Marketplace</span>
+                        <span class="live">● Pasar</span>
                     </div>
                     <div class="metrics">
                         <div class="metric"><strong>Jual</strong><span>Barang bekas</span></div>
@@ -930,7 +931,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
     </main>
 
     <footer>
-        <h3>PinTa Marketplace</h3>
+        <h3>PinTa Pasar</h3>
         <p>Pindah Tangan Mahasiswa — ruang jual beli, barter, dan lelang kebutuhan mahasiswa.</p>
         <small>&copy; {{ date('Y') }} PinTa. All Rights Reserved.</small>
     </footer>

@@ -25,7 +25,7 @@
                 </div>
             </section>
         @empty
-            <section class="card">Belum ada lelang pada kategori ini. <a href="{{ route('dashboard') }}" class="btn secondary">Jelajahi Marketplace</a></section>
+            <section class="card">Belum ada lelang pada kategori ini. <a href="{{ route('dashboard') }}" class="btn secondary">Jelajahi Pasar</a></section>
         @endforelse
         @include('buyer.auctions.pagination', ['paginator' => $auctions])
     </div>

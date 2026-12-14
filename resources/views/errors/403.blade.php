@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/pinta-logo-tp.png') }}">
     <title>403 - Akses Ditolak | PinTa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -173,7 +174,7 @@
         <span class="brand-mark"><span class="material-symbols-outlined">storefront</span></span>
         <span>
             <span class="brand-name">PinTa</span>
-            <span class="brand-caption">Marketplace</span>
+            <span class="brand-caption">Pasar</span>
         </span>
     </a>
 
@@ -202,6 +203,6 @@
         </div>
     </main>
 
-    <p class="footer">© {{ date('Y') }} PinTa Marketplace · Akses Aman untuk Semua</p>
+    <p class="footer">© {{ date('Y') }} PinTa Pasar · Akses Aman untuk Semua</p>
 </body>
 </html>

@@ -120,7 +120,7 @@
             <a class="btn secondary"
                href="{{ route('dashboard') }}">
 
-                Kembali ke Marketplace
+                Kembali ke Pasar
 
             </a>
 

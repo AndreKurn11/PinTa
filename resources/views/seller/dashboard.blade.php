@@ -1,18 +1,18 @@
 @extends('layouts.seller')
 
-@section('title', 'Dashboard Penjual')
+@section('title', 'Beranda Penjual')
 
 @section('content')
 <div class="page-title">
-    <h1>Dashboard Penjual 👋</h1>
-    <p>Selamat datang di Seller Center PinTa. Berikut ringkasan tokomu.</p>
+    <h1>Beranda Penjual 👋</h1>
+    <p>Selamat datang di Pusat Penjual PinTa. Berikut ringkasan tokomu.</p>
 </div>
 
 <section class="card">
     <div class="card-heading">
         <div>
             <h2>{{ $store->store_name }}</h2>
-            <p>Informasi utama toko yang terdaftar di marketplace PinTa.</p>
+            <p>Informasi utama toko yang terdaftar di pasar PinTa.</p>
         </div>
         @if($store->status === 'active')
             <span class="status status-active">Aktif</span>
@@ -60,7 +60,7 @@
         <div><h2>Mulai Kelola Toko</h2><p>Langkah berikutnya untuk mengembangkan tokomu.</p></div>
         <span class="material-symbols-outlined" style="font-size:26px;color:#89563f">rocket_launch</span>
     </div>
-    <p>Kamu sudah terdaftar sebagai penjual. Selanjutnya, kamu dapat menyiapkan produk untuk ditampilkan di marketplace PinTa.</p>
+    <p>Kamu sudah terdaftar sebagai penjual. Selanjutnya, kamu dapat menyiapkan produk untuk ditampilkan di pasar PinTa.</p>
     <div style="margin-top:17px">
         <a href="{{ route('seller.products.index') }}" class="btn"><span class="material-symbols-outlined" style="font-size:17px">inventory_2</span>Kelola Produk</a>
     </div>

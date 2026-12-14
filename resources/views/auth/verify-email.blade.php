@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/pinta-logo-tp.png') }}">
     <title>Verifikasi Email - PinTa</title>
     <style>
         *{box-sizing:border-box}
@@ -39,7 +40,7 @@
             @csrf
             <button type="submit" style="background:#eee;color:#51463f">Keluar</button>
         </form>
-        <a class="logout" href="{{ route('dashboard') }}">Kembali melihat marketplace</a>
+        <a class="logout" href="{{ route('dashboard') }}">Kembali melihat pasar</a>
     </main>
 </body>
 </html>

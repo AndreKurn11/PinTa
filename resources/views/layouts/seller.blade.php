@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Seller Center') - PinTa</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/pinta-logo-tp.png') }}">
+    <title>@yield('title', 'Pusat Penjual') - PinTa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -119,7 +120,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
 <body>
 <header class="seller-navbar">
     <div class="navbar-inner">
-        <a class="seller-brand" href="{{ route('seller.dashboard') }}" aria-label="PinTa Seller Center"><img src="{{ asset('images/pinta-logo-tp.png') }}" alt="PinTa" class="pinta-logo-tp"><span class="pinta-brand-copy"><strong>PinTa Seller Center</strong><small>Ruang pengelolaan tokomu</small></span></a>
+        <a class="seller-brand" href="{{ route('seller.dashboard') }}" aria-label="Pusat Penjual PinTa"><img src="{{ asset('images/pinta-logo-tp.png') }}" alt="PinTa" class="pinta-logo-tp"><span class="pinta-brand-copy"><strong>Pusat Penjual PinTa</strong><small>Kelola tokomu di sini</small></span></a>
         <div class="navbar-actions">
             <a href="{{ route('account.edit') }}" class="market-link">
                 <span class="material-symbols-outlined" style="font-size:17px">
@@ -132,7 +133,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
                 <span class="material-symbols-outlined" style="font-size:15px">
                     store
                 </span>
-                Lihat Marketplace
+                Lihat Pasar
             </a>
             <div class="seller-user">
                 <span class="seller-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
@@ -183,10 +184,10 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
             </a>
 
             <a href="/">
-                <span class="material-symbols-outlined">storefront</span>Lihat Marketplace
+                <span class="material-symbols-outlined">storefront</span>Lihat Pasar
             </a>
         </nav>
-        <div class="sidebar-note"><strong>Seller Center PinTa</strong>Kelola informasi toko dan persiapkan produk untuk ditampilkan kepada pembeli.</div>
+        <div class="sidebar-note"><strong>Pusat Penjual PinTa</strong>Kelola informasi toko dan persiapkan produk untuk ditampilkan kepada pembeli.</div>
     </aside>
     <main class="seller-main">
         @yield('content')

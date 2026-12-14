@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ asset('images/pinta-logo-tp.png') }}">
     <title>{{ $product->title }} - PinTa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -194,7 +195,7 @@ header.topbar a:hover,header.admin-topbar a:hover,header.seller-navbar a:hover,h
                     @endif
 
                     @if (auth()->user()->hasRole('penjual'))
-                        <a href="{{ route('seller.dashboard') }}" class="nav-link">Dashboard Penjual</a>
+                        <a href="{{ route('seller.dashboard') }}" class="nav-link">Beranda Penjual</a>
                     @endif
 
                     <span class="user-name">Halo, <strong>{{ auth()->user()->name }}</strong></span>

@@ -1,0 +1,182 @@
+﻿PANDUAN BACKUP MANUAL DATABASE PINTA
+Menggunakan backup.ps1 melalui terminal PowerShell VS Code
+================================================================
+
+A. PERSIAPAN
+
+1. Aktifkan MySQL di XAMPP Control Panel (klik Start pada MySQL).
+2. Buka folder project PinTa di VS Code.
+3. Buka Terminal > New Terminal, lalu pilih PowerShell.
+4. Pastikan file backup.ps1 sudah tersedia di lokasi berikut:
+
+   PinTa\scripts\data-architect\backup.ps1
+
+   Panduan ini menggunakan parameter skrip yang sudah diberikan
+   sebelumnya: Database, Bin, BackupDir, dan Config.
+
+B. PERIKSA LOKASI PROJECT DAN NAMA DATABASE
+
+Jalankan perintah berikut satu per satu di terminal:
+
+    cd C:\xampp\htdocs\PinTa
+    git branch --show-current
+    Test-Path .\scripts\data-architect\backup.ps1
+    Test-Path 'C:\xampp\mysql\bin\mysqldump.exe'
+    Select-String -Path .env -Pattern '^DB_DATABASE='
+
+Dua perintah Test-Path harus menampilkan True. Jika False, periksa
+lokasi file skrip atau instalasi XAMPP.
+
+Contoh hasil pemeriksaan nama database:
+    DB_DATABASE=pinta
+
+Gunakan nama database yang benar dari .env, bukan nama project
+jika berbeda. Panduan ini mengasumsikan database MySQL lokal XAMPP,
+bukan database production Railway.
+
+C. MEMBUAT KONFIGURASI KONEKSI (CUKUP SEKALI)
+
+Jika file konfigurasi privat belum tersedia, jalankan:
+
+    notepad "$env:USERPROFILE\pinta-mysql.cnf"
+
+Isi file tersebut dengan contoh berikut:
+
+    [client]
+    host=127.0.0.1
+    port=3306
+    user=root
+    password=""
+
+Sesuaikan host, port, user, dan password dengan konfigurasi MySQL
+lokal. Password kosong di atas hanya contoh untuk XAMPP lokal.
+Simpan sebagai pinta-mysql.cnf (bukan pinta-mysql.cnf.txt).
+Jika menggunakan Save As di Notepad, pilih All Files.
+
+Periksa apakah file sudah tersedia:
+
+    Test-Path "$env:USERPROFILE\pinta-mysql.cnf"
+
+Hasil yang diharapkan: True.
+
+Jika file sudah ada dari persiapan sebelumnya, jangan menimpanya;
+cukup periksa apakah konfigurasinya masih sesuai. Simpan file ini
+secara privat di luar repository Git dan jangan bagikan password.
+
+D. MENJALANKAN BACKUP MANUAL
+
+Pastikan terminal berada di folder utama project PinTa.
+Jalankan perintah berikut:
+
+    powershell -NoProfile -File .\scripts\data-architect\backup.ps1 -Database pinta
+
+Ganti pinta dengan nilai DB_DATABASE yang benar.
+
+Jika lokasi XAMPP atau folder cadangan berbeda, parameter opsional
+bisa digunakan. Contoh (gunakan hanya jika lokasinya sesuai):
+
+    powershell -NoProfile -File .\scripts\data-architect\backup.ps1 -Database pinta -Bin 'C:\xampp\mysql\bin' -BackupDir "$env:USERPROFILE\PinTa-Backups" -Config "$env:USERPROFILE\pinta-mysql.cnf"
+
+Fungsi perintah:
+- powershell -NoProfile : menjalankan PowerShell tanpa profil tambahan.
+- -File                 : menentukan file skrip yang dijalankan.
+- -Database pinta       : menentukan nama database yang dicadangkan.
+- -Bin                  : lokasi mysqldump.exe (opsional).
+- -BackupDir            : lokasi hasil backup (opsional).
+- -Config               : file konfigurasi koneksi (opsional).
+
+Skrip menggunakan mysqldump untuk menyalin struktur dan isi database.
+Skrip tidak menghapus atau mengubah data bisnis pada database sumber.
+Tidak perlu menjalankan php artisan serve, migrate, atau scheduler
+Laravel untuk melakukan backup manual ini.
+
+E. MEMERIKSA HASIL BACKUP
+
+Contoh pesan terminal jika backup berhasil (bukan hasil uji aktual):
+
+    Backup berhasil: C:\Users\NamaUser\PinTa-Backups\pinta_20261214_103100_000.sql
+
+Buka folder hasil backup:
+
+    explorer "$env:USERPROFILE\PinTa-Backups"
+
+Atau tampilkan daftar file melalui terminal:
+
+    Get-ChildItem "$env:USERPROFILE\PinTa-Backups" -File | Sort-Object LastWriteTime -Descending | Select-Object -First 10 Name,Length,LastWriteTime
+
+Untuk setiap backup yang sukses, skrip menghasilkan dua file:
+
+    pinta_YYYYMMDD_HHMMSS_mmm.sql
+    pinta_YYYYMMDD_HHMMSS_mmm.sql.sha256
+
+File .sql berisi cadangan struktur dan data database.
+File .sha256 berisi checksum untuk pemeriksaan integritas file.
+Pastikan file SQL tidak kosong dan checksum pasangannya tersedia.
+
+F. VERIFIKASI CHECKSUM (OPSIONAL, DIREKOMENDASIKAN)
+
+Jalankan perintah berikut di PowerShell, satu per satu:
+
+    $file = Get-ChildItem "$env:USERPROFILE\PinTa-Backups" -Filter 'pinta_*.sql' -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if (-not $file) { throw 'File backup belum ditemukan.' }
+    $actual = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+    $expected = (Get-Content -LiteralPath ($file.FullName + '.sha256') -Raw).Trim()
+    $actual -eq $expected
+
+Ganti pinta pada pola nama file jika nama database berbeda.
+Hasil True menunjukkan checksum cocok. Hasil False berarti file
+perlu diperiksa dan sebaiknya buat ulang backup.
+Checksum yang cocok belum membuktikan bahwa restore akan berhasil;
+untuk membuktikan pemulihan, lakukan restore-test pada database
+pengujian terpisah (di luar cakupan panduan ini).
+
+G. JIKA TERJADI ERROR
+
+1. MySQL tidak dapat dihubungi:
+   Pastikan MySQL XAMPP aktif dan host/port di file .cnf benar.
+
+2. Access denied:
+   Periksa username, password, dan izin akun database. Opsi dump
+   routines, events, dan triggers mungkin memerlukan izin tambahan.
+
+3. mysqldump.exe tidak ditemukan:
+   Periksa lokasi XAMPP dan gunakan parameter -Bin jika berbeda.
+
+4. Skrip diblokir oleh PowerShell:
+   Jika skrip sudah kamu periksa dan kebijakan perangkat mengizinkan,
+   jalankan berikut untuk sesi PowerShell saat ini saja:
+
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+    .\scripts\data-architect\backup.ps1 -Database pinta
+
+   Jangan mengubah kebijakan keamanan seluruh komputer. Jika tetap
+   diblokir oleh kebijakan organisasi, hubungi administrator.
+
+5. File konfigurasi tidak ditemukan:
+   Ulangi bagian C dan pastikan ekstensi file benar.
+
+H. CATATAN KEAMANAN DAN BUKTI LAPORAN
+
+- Gunakan database lokal yang sah untuk pengujian.
+- Hindari perubahan struktur tabel saat mysqldump sedang berjalan.
+- Simpan hasil backup di luar folder public dan repository Git.
+- Jangan push file dump SQL, checksum dump, .env, atau .cnf asli.
+- Ambil screenshot pesan berhasil dan daftar nama/ukuran file untuk
+  bukti laporan, tanpa memperlihatkan isi dump atau kredensial.
+- Backup ini hanya mencakup database; foto produk, storage, dan
+  konfigurasi aplikasi memerlukan cadangan terpisah.
+- Skrip harus dijalankan manual setiap kali diperlukan. Panduan ini
+  tidak mengatur backup otomatis atau deployment Railway.
+
+================================================================
+RINGKASAN PERINTAH UTAMA (SETELAH KONFIGURASI SIAP)
+
+    cd C:\xampp\htdocs\PinTa
+    powershell -NoProfile -File .\scripts\data-architect\backup.ps1 -Database pinta
+    explorer "$env:USERPROFILE\PinTa-Backups"
+
+Catatan: nama database pinta dan lokasi XAMPP adalah contoh sesuai
+pembahasan sebelumnya. Sesuaikan dengan perangkatmu. Panduan ini
+mengacu pada kode backup.ps1 yang telah diberikan di percakapan;
+belum diuji langsung pada komputer atau database milikmu.
+================================================================
